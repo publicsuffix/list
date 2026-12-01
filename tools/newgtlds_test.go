@@ -23,31 +23,27 @@ func TestEntryNormalize(t *testing.T) {
 		{
 			name: "already normalized",
 			inputEntry: pslEntry{
-				ALabel:                  "cpu",
-				ULabel:                  "ｃｐｕ",
-				DateOfContractSignature: "2019-06-13",
-				RegistryOperator:        "@cpu's bargain gTLD emporium",
+				ALabel:           "cpu",
+				ULabel:           "ｃｐｕ",
+				RegistryOperator: "@cpu's bargain gTLD emporium",
 			},
 			expectedEntry: pslEntry{
-				ALabel:                  "cpu",
-				ULabel:                  "ｃｐｕ",
-				DateOfContractSignature: "2019-06-13",
-				RegistryOperator:        "@cpu's bargain gTLD emporium",
+				ALabel:           "cpu",
+				ULabel:           "ｃｐｕ",
+				RegistryOperator: "@cpu's bargain gTLD emporium",
 			},
 		},
 		{
 			name: "extra whitespace",
 			inputEntry: pslEntry{
-				ALabel:                  "  cpu    ",
-				ULabel:                  "   ｃｐｕ   ",
-				DateOfContractSignature: "   2019-06-13    ",
+				ALabel: "  cpu    ",
+				ULabel: "   ｃｐｕ   ",
 				RegistryOperator: "     @cpu's bargain gTLD emporium " +
 					"(now with bonus whitespace)    ",
 			},
 			expectedEntry: pslEntry{
-				ALabel:                  "cpu",
-				ULabel:                  "ｃｐｕ",
-				DateOfContractSignature: "2019-06-13",
+				ALabel: "cpu",
+				ULabel: "ｃｐｕ",
 				RegistryOperator: "@cpu's bargain gTLD emporium " +
 					"(now with bonus whitespace)",
 			},
@@ -55,15 +51,13 @@ func TestEntryNormalize(t *testing.T) {
 		{
 			name: "no explicit uLabel",
 			inputEntry: pslEntry{
-				ALabel:                  "cpu",
-				DateOfContractSignature: "2019-06-13",
-				RegistryOperator:        "@cpu's bargain gTLD emporium",
+				ALabel:           "cpu",
+				RegistryOperator: "@cpu's bargain gTLD emporium",
 			},
 			expectedEntry: pslEntry{
-				ALabel:                  "cpu",
-				ULabel:                  "cpu",
-				DateOfContractSignature: "2019-06-13",
-				RegistryOperator:        "@cpu's bargain gTLD emporium",
+				ALabel:           "cpu",
+				ULabel:           "cpu",
+				RegistryOperator: "@cpu's bargain gTLD emporium",
 			},
 		},
 	}
@@ -80,6 +74,97 @@ func TestEntryNormalize(t *testing.T) {
 	}
 }
 
+func TestEntryValidate(t *testing.T) {
+	testCases := []struct {
+		name        string
+		entry       pslEntry
+		expectError bool
+	}{
+		{
+			name: "valid ASCII entry",
+			entry: pslEntry{
+				ALabel:           "cpu",
+				ULabel:           "cpu",
+				RegistryOperator: "@cpu's bargain gTLD emporium",
+			},
+		},
+		{
+			name: "valid IDN entry",
+			entry: pslEntry{
+				ALabel: "xn--vermgensberater-ctb",
+				ULabel: "vermögensberater",
+			},
+		},
+		{
+			name: "valid non-canonical uLabel",
+			entry: pslEntry{
+				ALabel: "cpu",
+				ULabel: "ｃｐｕ",
+			},
+		},
+		{
+			name: "gTLD with newline",
+			entry: pslEntry{
+				ALabel: "cpu\nevil.example",
+				ULabel: "cpu\nevil.example",
+			},
+			expectError: true,
+		},
+		{
+			name: "gTLD with dot",
+			entry: pslEntry{
+				ALabel: "evil.example",
+				ULabel: "evil.example",
+			},
+			expectError: true,
+		},
+		{
+			name: "uLabel with newline",
+			entry: pslEntry{
+				ALabel: "cpu",
+				ULabel: "cpu\n*.example\n!www.example",
+			},
+			expectError: true,
+		},
+		{
+			name: "uLabel for a different TLD",
+			entry: pslEntry{
+				ALabel: "cpu",
+				ULabel: "evil",
+			},
+			expectError: true,
+		},
+		{
+			name: "uLabel does not match IDN gTLD",
+			entry: pslEntry{
+				ALabel: "xn--vermgensberater-ctb",
+				ULabel: "vermogensberater",
+			},
+			expectError: true,
+		},
+		{
+			name: "registry operator with newline",
+			entry: pslEntry{
+				ALabel:           "cpu",
+				ULabel:           "cpu",
+				RegistryOperator: "@cpu's bargain gTLD emporium\nevil.example",
+			},
+			expectError: true,
+		},
+	}
+
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			err := tc.entry.validate()
+			if tc.expectError && err == nil {
+				t.Errorf("expected error from validate() for entry %#v, got nil", tc.entry)
+			} else if !tc.expectError && err != nil {
+				t.Errorf("unexpected error from validate() for entry %#v: %v", tc.entry, err)
+			}
+		})
+	}
+}
+
 func TestEntryComment(t *testing.T) {
 	testCases := []struct {
 		name     string
@@ -89,26 +174,25 @@ func TestEntryComment(t *testing.T) {
 		{
 			name: "Full entry",
 			entry: pslEntry{
-				ALabel:                  "cpu",
-				DateOfContractSignature: "2019-06-13",
-				RegistryOperator:        "@cpu's bargain gTLD emporium",
+				ALabel:           "cpu",
+				RegistryOperator: "@cpu's bargain gTLD emporium",
 			},
-			expected: "// cpu : 2019-06-13 @cpu's bargain gTLD emporium",
+			expected: "// cpu : @cpu's bargain gTLD emporium\n// https://www.iana.org/domains/root/db/cpu.html",
 		},
 		{
-			name: "Entry with empty contract signature date and operator",
+			name: "Entry without operator",
 			entry: pslEntry{
 				ALabel: "cpu",
 			},
-			expected: "// cpu : ",
+			expected: "// cpu\n// https://www.iana.org/domains/root/db/cpu.html",
 		},
 		{
-			name: "Entry with empty contract signature and non-empty operator",
+			name: "Entry with non-empty operator",
 			entry: pslEntry{
 				ALabel:           "cpu",
 				RegistryOperator: "@cpu's bargain gTLD emporium",
 			},
-			expected: "// cpu :  @cpu's bargain gTLD emporium",
+			expected: "// cpu : @cpu's bargain gTLD emporium\n// https://www.iana.org/domains/root/db/cpu.html",
 		},
 	}
 
@@ -162,32 +246,37 @@ func TestGetPSLEntries(t *testing.T) {
 	}{
 		GTLDs: []pslEntry{
 			{
-				ALabel:                  "ceepeeyou",
-				DateOfContractSignature: "2099-06-13",
-				RegistryOperator:        "@cpu's bargain gTLD emporium",
+				ALabel:           "ceepeeyou",
+				RegistryOperator: "@cpu's bargain gTLD emporium",
 			},
 			{
 				// NOTE: we include whitespace in this entry to test that normalization
 				// occurs.
-				ALabel:                  "  cpu    ",
-				ULabel:                  "   ｃｐｕ   ",
-				DateOfContractSignature: "   2019-06-13    ",
+				ALabel: "  cpu    ",
+				ULabel: "   ｃｐｕ   ",
 				RegistryOperator: "     @cpu's bargain gTLD emporium " +
 					"(now with bonus whitespace)    ",
 			},
 			{
 				// NOTE: we include a legacy gTLD here to test that filtering of legacy
 				// gTLDs occurs.
-				ALabel:                  "aero",
-				DateOfContractSignature: "1999-10-31",
-				RegistryOperator:        "Department of Historical Baggage and Technical Debt",
+				ALabel:           "aero",
+				RegistryOperator: "Department of Historical Baggage and Technical Debt",
 			},
 			{
-				ALabel:                  "terminated",
-				DateOfContractSignature: "1987-10-31",
+				ALabel: "terminated",
 				// NOTE: we include a contract terminated = true entry here to test that
 				// filtering of terminated entries occurs.
 				ContractTerminated: true,
+				DelegationDate:     "", // Explicitly state that delegation date is empty.
+			},
+			{
+				ALabel: "ebero",
+				// NOTE: We include contract terminated = true with a delegation date that
+				// has data here to ensure we capture TLDs that are in EBERO.
+				ContractTerminated: true,
+				DelegationDate:     "2012-12-21",
+				RegistryOperator:   "ICANN't itself",
 			},
 		},
 	}
@@ -197,17 +286,22 @@ func TestGetPSLEntries(t *testing.T) {
 
 	expectedEntries := []pslEntry{
 		{
-			ALabel:                  "ceepeeyou",
-			ULabel:                  "ceepeeyou",
-			DateOfContractSignature: "2099-06-13",
-			RegistryOperator:        "@cpu's bargain gTLD emporium",
+			ALabel:           "ceepeeyou",
+			ULabel:           "ceepeeyou",
+			RegistryOperator: "@cpu's bargain gTLD emporium",
 		},
 		{
-			ALabel:                  "cpu",
-			ULabel:                  "ｃｐｕ",
-			DateOfContractSignature: "2019-06-13",
+			ALabel: "cpu",
+			ULabel: "ｃｐｕ",
 			RegistryOperator: "@cpu's bargain gTLD emporium " +
 				"(now with bonus whitespace)",
+		},
+		{
+			ALabel:             "ebero",
+			ULabel:             "ebero",
+			RegistryOperator:   "ICANN't itself",
+			ContractTerminated: true,
+			DelegationDate:     "2012-12-21",
 		},
 	}
 
@@ -265,21 +359,19 @@ func TestGetPSLEntriesEmptyFilteredResults(t *testing.T) {
 		GTLDs: []pslEntry{
 			{
 				// NOTE: GTLD matches a legacyGTLDs map entry to ensure filtering.
-				ALabel:                  "aero",
-				DateOfContractSignature: "1999-10-31",
-				RegistryOperator:        "Department of Historical Baggage and Technical Debt",
+				ALabel:           "aero",
+				RegistryOperator: "Department of Historical Baggage and Technical Debt",
 			},
 			{
-				ALabel:                  "terminated",
-				DateOfContractSignature: "1987-10-31",
+				ALabel: "terminated",
 				// NOTE: Setting ContractTerminated to ensure filtering.
 				ContractTerminated: true,
+				DelegationDate:     "", // Explicitly state that DelegationDate is empty
 			},
 			{
-				ALabel:                  "removed",
-				DateOfContractSignature: "1999-10-31",
-				RegistryOperator:        "Department of Historical Baggage and Technical Debt",
-				RemovalDate:             "2019-08-06",
+				ALabel:           "removed",
+				RegistryOperator: "Department of Historical Baggage and Technical Debt",
+				RemovalDate:      "2019-08-06",
 			},
 		},
 	}
@@ -298,25 +390,60 @@ func TestGetPSLEntriesEmptyFilteredResults(t *testing.T) {
 	}
 }
 
-func TestRenderData(t *testing.T) {
-	entries := []*pslEntry{
-		{
-			ALabel:                  "ceepeeyou",
-			ULabel:                  "ceepeeyou",
-			DateOfContractSignature: "2099-06-13",
-			RegistryOperator:        "@cpu's bargain gTLD emporium",
-		},
-		{
-			ALabel:                  "cpu",
-			ULabel:                  "ｃｐｕ",
-			DateOfContractSignature: "2019-06-13",
+func TestGetPSLEntriesInvalidEntry(t *testing.T) {
+	// Mock data with a uLabel that would render as more than one PSL rule.
+	mockData := struct {
+		GTLDs []pslEntry
+	}{
+		GTLDs: []pslEntry{
+			{
+				ALabel:           "ceepeeyou",
+				RegistryOperator: "@cpu's bargain gTLD emporium",
+			},
+			{
+				ALabel: "cpu",
+				// NOTE: the embedded newline would add "evil.example" as a rule.
+				ULabel: "cpu\nevil.example",
+			},
 		},
 	}
 
-	expectedList := `// ceepeeyou : 2099-06-13 @cpu's bargain gTLD emporium
+	// NOTE: swallowing the possible err return here because the mock data is
+	// assumed to be static/correct and it simplifies the handler.
+	jsonBytes, _ := json.Marshal(mockData)
+
+	handler := &mockHandler{jsonBytes}
+	server := httptest.NewServer(handler)
+	defer server.Close()
+
+	entries, err := getPSLEntries(server.URL)
+	if err == nil {
+		t.Error("expected error from getPSLEntries with invalid entry mockHandler. Got nil")
+	}
+	if entries != nil {
+		t.Errorf("expected nil entries from getPSLEntries with invalid entry mockHandler. Got %v", entries)
+	}
+}
+
+func TestRenderData(t *testing.T) {
+	entries := []*pslEntry{
+		{
+			ALabel:           "ceepeeyou",
+			ULabel:           "ceepeeyou",
+			RegistryOperator: "@cpu's bargain gTLD emporium",
+		},
+		{
+			ALabel: "cpu",
+			ULabel: "ｃｐｕ",
+		},
+	}
+
+	expectedList := `// ceepeeyou : @cpu's bargain gTLD emporium
+// https://www.iana.org/domains/root/db/ceepeeyou.html
 ceepeeyou
 
-// cpu : 2019-06-13
+// cpu
+// https://www.iana.org/domains/root/db/cpu.html
 ｃｐｕ
 
 `
@@ -675,9 +802,9 @@ func TestProcess(t *testing.T) {
 
 // List of new gTLDs imported from https://www.icann.org/resources/registries/gtlds/v2/gtlds.json on 2021-02-07T13:25:56-05:00
 // This list is auto-generated, don't edit it manually.
-// aaa : 2015-02-26 American Automobile Association, Inc.
+// aaa : American Automobile Association, Inc.
+// https://www.iana.org/domains/root/db/aaa.html
 aaa
-
 
 // ===END ICANN DOMAINS===
 
@@ -688,7 +815,6 @@ aaa
 	"gTLDs": [
 		{
 			"contractTerminated": false,
-			"dateOfContractSignature": "2015-02-26",
 			"gTLD": "aaa",
 			"registryOperator": "American Automobile Association, Inc.",
 			"removalDate": null,
@@ -703,7 +829,6 @@ aaa
 	"gTLDs": [
 		{
 			"contractTerminated": false,
-			"dateOfContractSignature": "2015-02-26",
 			"gTLD": "aaa",
 			"registryOperator": "American Automobile Association, Inc.",
 			"removalDate": null,
@@ -711,7 +836,6 @@ aaa
 		},
 		{
 			"contractTerminated": false,
-			"dateOfContractSignature": "2014-03-20",
 			"gTLD": "accountants",
 			"registryOperator": "Binky Moon, LLC",
 			"removalDate": null,
@@ -731,12 +855,13 @@ aaa
 
 // List of new gTLDs imported from https://www.icann.org/resources/registries/gtlds/v2/gtlds.json on 2021-02-10T00:24:14Z
 // This list is auto-generated, don't edit it manually.
-// aaa : 2015-02-26 American Automobile Association, Inc.
+// aaa : American Automobile Association, Inc.
+// https://www.iana.org/domains/root/db/aaa.html
 aaa
 
-// accountants : 2014-03-20 Binky Moon, LLC
+// accountants : Binky Moon, LLC
+// https://www.iana.org/domains/root/db/accountants.html
 accountants
-
 
 // ===END ICANN DOMAINS===
 

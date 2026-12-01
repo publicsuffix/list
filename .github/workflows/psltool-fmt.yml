@@ -1,0 +1,30 @@
+name: psltool-fmt
+
+on:
+  workflow_dispatch:
+
+permissions:
+  pull-requests: write
+  contents: write # This should be okay since you cannot easily run this on
+    # something like an untrusted PR. PRs are not offered in the GUI.
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: "stable"
+      - name: run validations
+        run: |
+          cd tools
+          go run ./psltool fmt ../public_suffix_list.dat
+      - name: create PR
+        uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8.1.3
+        with:
+          commit-message: Apply formatting using `psltool fmt`
+          branch: psltool-fmt
+          title: 'Automatic PR for workflow `psltool-fmt`'
+          body: 'Automatic PR for formatting workflow using `psltool fmt`'
