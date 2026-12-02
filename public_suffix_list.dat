@@ -16379,7 +16379,7 @@ ric.jelastic.vps-host.net
 
 // Strawberry Browser Inc. : https://strawberrybrowser.com/
 // Submitted by Hannes Fant <security@strawberrybrowser.com>
-strw.app
+*.strw.app
 
 // Streak : https://streak.com
 // Submitted by Blake Kadatz <eng@streak.com>
