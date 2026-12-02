@@ -11191,12 +11191,6 @@ yamaxun
 // https://www.iana.org/domains/root/db/yandex.html
 yandex
 
-// Yave networks : https://yave.net
-// Submitted by Yave Networks <support@yave.net>
-html2site.com
-c-om.kr
-c-om.us
-
 // yodobashi : YODOBASHI CAMERA CO.,LTD.
 // https://www.iana.org/domains/root/db/yodobashi.html
 yodobashi
@@ -16903,6 +16897,12 @@ yandexcloud.net
 storage.yandexcloud.net
 website.yandexcloud.net
 sourcecraft.site
+
+// Yave networks : https://yave.net
+// Submitted by Yave Networks <support@yave.net>
+html2site.com
+c-om.kr
+c-om.us
 
 // YesCourse Pty Ltd : https://yescourse.com
 // Submitted by Atul Bhouraskar <atul@yescourse.com>
