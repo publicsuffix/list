@@ -26,13 +26,32 @@ func exemptFromSorting(entity string) bool {
 	return slices.Contains(incorrectSort, entity)
 }
 
-// exemptFromTXT reports whether the given domain name is exempt from
-// the requirement to have a _psl TXT record.
-func exemptFromTXT(domain domain.Name) bool {
-	if missingTXT.Has(domain.String()) {
+// exemptFromTXT reports whether the given Suffix or Wildcard is
+// exempt from the requirement to have a _psl TXT record.
+//
+// The exemption covers the rule exactly as it is listed in
+// missingTXT. A legacy "example.com" suffix does not exempt a new
+// "*.example.com" wildcard, and a legacy wildcard does not exempt
+// exceptions added to it later, since either would change which
+// names are public suffixes without any proof of control.
+func exemptFromTXT(b Block) bool {
+	switch v := b.(type) {
+	case *Suffix:
+		return missingTXT.Has(v.Domain.String())
+	case *Wildcard:
+		base := v.Domain.String()
+		if !missingTXT.Has("*." + base) {
+			return false
+		}
+		for _, exc := range v.Exceptions {
+			if !missingTXT.Has("!" + exc.String() + "." + base) {
+				return false
+			}
+		}
 		return true
+	default:
+		return false
 	}
-	return false
 }
 
 // adjustTXTPR returns a PR number to use instead of prNum for
@@ -76,15 +95,16 @@ var missingEmail = []string{
 // allowed to be in the wrong sort order.
 var incorrectSort = []string{}
 
-// missingTXT are the domains that are exempt from the _psl TXT record
-// requirement.
+// missingTXT are the rules, written as they appear in the PSL, that
+// are exempt from the _psl TXT record requirement. These are legacy
+// entries that predate the requirement. A rule that is removed from
+// the PSL must be removed here too, so that adding it back goes
+// through TXT verification like any other new rule.
 var missingTXT = mapset.New(
-	"001www.com",
-	"0emm.com",
+	"*.0emm.com",
 	"4u.com",
 	"accesscam.org",
 	"ac.ru",
-	"adimo.co.uk",
 	"ae.org",
 	"africa.com",
 	"akadns.net",
@@ -99,7 +119,6 @@ var missingTXT = mapset.New(
 	"akamaized.net",
 	"akamaized-staging.net",
 	"al.eu.org",
-	"api.stdlib.com",
 	"ap.ngrok.io",
 	"app.render.com",
 	"appspot.com",
@@ -122,87 +141,14 @@ var missingTXT = mapset.New(
 	"be.eu.org",
 	"better-than.tv",
 	"bg.eu.org",
-	"biz.at",
 	"biz.ua",
 	"blob.core.windows.net",
 	"blogdns.com",
 	"blogdns.net",
 	"blogdns.org",
 	"blogsite.org",
-	"blogspot.ae",
-	"blogspot.al",
-	"blogspot.am",
-	"blogspot.ba",
-	"blogspot.be",
-	"blogspot.bg",
-	"blogspot.bj",
-	"blogspot.ca",
-	"blogspot.cf",
-	"blogspot.ch",
-	"blogspot.cl",
-	"blogspot.co.at",
-	"blogspot.co.id",
-	"blogspot.co.il",
-	"blogspot.co.ke",
 	"blogspot.com",
-	"blogspot.com.ar",
-	"blogspot.com.au",
-	"blogspot.com.br",
-	"blogspot.com.by",
-	"blogspot.com.co",
-	"blogspot.com.cy",
-	"blogspot.com.ee",
-	"blogspot.com.eg",
-	"blogspot.com.es",
-	"blogspot.com.mt",
-	"blogspot.com.ng",
-	"blogspot.com.tr",
-	"blogspot.com.uy",
-	"blogspot.co.nz",
-	"blogspot.co.uk",
-	"blogspot.co.za",
-	"blogspot.cv",
-	"blogspot.cz",
-	"blogspot.de",
-	"blogspot.dk",
-	"blogspot.fi",
-	"blogspot.fr",
-	"blogspot.gr",
-	"blogspot.hk",
-	"blogspot.hr",
-	"blogspot.hu",
-	"blogspot.ie",
-	"blogspot.in",
-	"blogspot.is",
-	"blogspot.it",
-	"blogspot.jp",
-	"blogspot.kr",
-	"blogspot.li",
-	"blogspot.lt",
-	"blogspot.lu",
-	"blogspot.md",
-	"blogspot.mk",
-	"blogspot.mx",
-	"blogspot.my",
-	"blogspot.nl",
-	"blogspot.no",
-	"blogspot.pe",
-	"blogspot.pt",
-	"blogspot.qa",
-	"blogspot.re",
-	"blogspot.ro",
-	"blogspot.rs",
-	"blogspot.ru",
-	"blogspot.se",
-	"blogspot.sg",
-	"blogspot.si",
-	"blogspot.sk",
-	"blogspot.sn",
-	"blogspot.tw",
-	"blogspot.ug",
-	"blogspot.vn",
 	"boldlygoingnowhere.org",
-	"bookonline.app",
 	"br.com",
 	"broke-it.net",
 	"buyshouses.net",
@@ -240,9 +186,7 @@ var missingTXT = mapset.New(
 	"co.place",
 	"co.technology",
 	"co.ua",
-	"cryptonomic.net",
 	"csx.cc",
-	"curv.dev",
 	"cy.eu.org",
 	"cyon.link",
 	"cyon.site",
@@ -271,7 +215,6 @@ var missingTXT = mapset.New(
 	"doomdns.com",
 	"doomdns.org",
 	"dreamhosters.com",
-	"drud.us",
 	"dscloud.biz",
 	"dscloud.me",
 	"dscloud.mobi",
@@ -341,7 +284,6 @@ var missingTXT = mapset.New(
 	"for-some.biz",
 	"for-the.biz",
 	"freeddns.org",
-	"free.hr",
 	"fr.eu.org",
 	"from-ak.com",
 	"from-al.com",
@@ -444,11 +386,10 @@ var missingTXT = mapset.New(
 	"homeunix.com",
 	"homeunix.net",
 	"homeunix.org",
-	"hosting.ovh.net",
+	"*.hosting.ovh.net",
 	"hr.eu.org",
 	"hu.eu.org",
 	"hu.net",
-	"hzc.io",
 	"i234.me",
 	"iamallama.com",
 	"id.firewalledreplit.co",
@@ -457,9 +398,7 @@ var missingTXT = mapset.New(
 	"iki.fi",
 	"il.eu.org",
 	"inc.hk",
-	"ind.mom",
 	"in.eu.org",
-	"info.at",
 	"in.net",
 	"in.ngrok.io",
 	"int.eu.org",
@@ -564,16 +503,13 @@ var missingTXT = mapset.New(
 	"land-4-sale.us",
 	"lebtimnetz.de",
 	"leitungsen.de",
-	"lib.de.us",
 	"likescandy.com",
 	"likes-pie.com",
-	"lk3.ru",
 	"loseyourip.com",
 	"ltd.hk",
 	"lt.eu.org",
 	"lu.eu.org",
 	"lv.eu.org",
-	"mazeplay.com",
 	"med.pl",
 	"me.eu.org",
 	"memset.net",
@@ -589,7 +525,6 @@ var missingTXT = mapset.New(
 	"myasustor.com",
 	"mydatto.com",
 	"myddns.rocks",
-	"mydrobo.com",
 	"myds.me",
 	"my.eu.org",
 	"mypep.link",
@@ -598,19 +533,16 @@ var missingTXT = mapset.New(
 	"mywire.org",
 	"neat-url.com",
 	"net.eu.org",
-	"netfy.app",
 	"nfshost.com",
 	"ng.eu.org",
 	"nl.eu.org",
 	"no.eu.org",
-	"now-dns.top",
 	"nz.basketball",
 	"nz.eu.org",
 	"office-on-the.net",
-	"onfabrica.com",
-	"on-rancher.cloud",
+	"*.on-rancher.cloud",
 	"onrender.com",
-	"on-rio.io",
+	"*.on-rio.io",
 	"on-the-web.tv",
 	"ooguy.com",
 	"operaunite.com",
@@ -618,13 +550,11 @@ var missingTXT = mapset.New(
 	"ownprovider.com",
 	"ox.rs",
 	"pagespeedmobilizer.com",
-	"platter-app.com",
 	"pl.eu.org",
 	"podzone.net",
 	"podzone.org",
 	"poznan.pl",
 	"pp.ua",
-	"protonet.io",
 	"pt.eu.org",
 	"qa2.com",
 	"qbuser.com",
@@ -646,7 +576,6 @@ var missingTXT = mapset.New(
 	"scrapper-site.net",
 	"scrapping.cc",
 	"sdscloud.pl",
-	"secaas.hk",
 	"se.eu.org",
 	"selfip.biz",
 	"selfip.com",
@@ -675,10 +604,9 @@ var missingTXT = mapset.New(
 	"sk.eu.org",
 	"sn.mynetname.net",
 	"sopot.pl",
-	"spacekit.io",
 	"space-to-rent.com",
 	"static.observableusercontent.com",
-	"stg.dev",
+	"*.stg.dev",
 	"stuff-4-sale.org",
 	"stuff-4-sale.us",
 	"synology.me",
@@ -708,7 +636,7 @@ var missingTXT = mapset.New(
 	"webhop.info",
 	"webhop.net",
 	"webhop.org",
-	"webpaas.ovh.net",
+	"*.webpaas.ovh.net",
 	"webredirect.org",
 	"withgoogle.com",
 	"withyoutube.com",
