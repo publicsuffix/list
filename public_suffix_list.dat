@@ -13829,7 +13829,13 @@ fh-muenster.io
 // Submitted by Nick Frost <psl@figma.com>
 payload.dev
 figma.site
+makeproxy-c.figma.site
+preview.figma.site
+tunnel.figma.site
 figma-gov.site
+makeproxy-c.figma-gov.site
+preview.figma-gov.site
+tunnel.figma-gov.site
 preview.site
 
 // Filegear Inc. : https://www.filegear.com
