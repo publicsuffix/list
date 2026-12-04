@@ -99,18 +99,22 @@ def required_checkboxes(template):
     return labels
 
 
-def checkbox_state(body, label):
-    """True if ticked, False if present but unticked, None if absent."""
+def checkbox_ticked(body, label):
+    """True if a ticked checkbox line in body carries label.
+
+    The label is matched as a substring, like the fixed text above, so a
+    submitter may annotate an affirmation and still have it count. An
+    affirmation that no ticked checkbox carries, whether it is present
+    unticked or absent entirely, is not made.
+    """
     target = normalize(label)
-    state = None
     for line in strip_comments(body).splitlines():
         match = CHECKBOX_RE.match(line)
-        if not match or normalize(match.group(2)) != target:
+        if not match or target not in normalize(match.group(2)):
             continue
         if match.group(1) in ("x", "X"):
             return True
-        state = False
-    return state
+    return False
 
 
 def check(body, template):
@@ -139,8 +143,10 @@ def check(body, template):
         problems.append(f"A “{SENTINEL}” instruction must be removed.")
 
     for label in required_checkboxes(template):
-        if checkbox_state(body, label) is False:
-            problems.append(f"Checklist item is not checked: “{shorten(label)}”")
+        if not checkbox_ticked(body, label):
+            problems.append(
+                f"Checklist item is missing or not checked: “{shorten(label)}”"
+            )
 
     return problems
 
