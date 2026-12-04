@@ -14961,7 +14961,11 @@ co.pl
 // Submitted by Public Suffix List Admin <msftpsladmin@microsoft.com>
 // Managed by Corporate Domains
 // Microsoft Azure : https://home.azure
+*.adcapps.io
+*.adcproxy.io
 *.azurecontainer.io
+*.azurecontainerapps.io
+*.dynamicsessions.io
 azure-api.net
 azure-mobile.net
 azureedge.net
