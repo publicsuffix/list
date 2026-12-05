@@ -16706,6 +16706,10 @@ v.ua
 val.run
 web.val.run
 
+// Vekrun : https://vekrunapp.com/
+// Submitted by Marko Manojlovic <security@vekrunapp.com>
+preview.vekrunapp.com
+
 // Vercel, Inc : https://vercel.com/
 // Submitted by Thibault Miranda de Oliveira <security@vercel.com>
 vercel.app
