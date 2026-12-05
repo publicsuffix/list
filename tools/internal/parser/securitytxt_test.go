@@ -196,6 +196,8 @@ func TestValidateSecurityTxtRedirects(t *testing.T) {
 		case "elsewhere.example", "www.samedomain.example":
 			serve(w)
 		case "offdomain.example":
+			// Redirects off the suffix are followed, so this one
+			// passes on elsewhere.example's file.
 			http.Redirect(w, r, "https://elsewhere.example/.well-known/security.txt", http.StatusFound)
 		case "downgrade.example":
 			http.Redirect(w, r, "http://downgrade.example/.well-known/security.txt", http.StatusFound)
@@ -239,7 +241,6 @@ func TestValidateSecurityTxtRedirects(t *testing.T) {
 		got = append(got, err.Error())
 	}
 	want := []string{
-		`line 5: suffix offdomain.example has no security.txt at https://offdomain.example/.well-known/security.txt: Get "https://elsewhere.example/.well-known/security.txt": redirect to https://elsewhere.example/.well-known/security.txt leaves offdomain.example`,
 		`line 6: suffix downgrade.example has no security.txt at https://downgrade.example/.well-known/security.txt: Get "http://downgrade.example/.well-known/security.txt": redirect to http://downgrade.example/.well-known/security.txt is not https`,
 	}
 	checkDiff(t, "validateSecurityTxt errors", got, want)

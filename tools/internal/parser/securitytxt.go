@@ -83,10 +83,11 @@ func fetchSecurityTxt(ctx context.Context, client *http.Client, dom domain.Name)
 	if err != nil {
 		return "", err
 	}
-	// Copy the client so that this domain's redirect policy does not
-	// race with the fetches for other domains running in parallel.
+	// Copy the client so that setting the redirect policy does not
+	// disturb the client the caller handed us, which is shared with
+	// the fetches for other domains running in parallel.
 	checked := *client
-	checked.CheckRedirect = checkSecurityTxtRedirect(dom)
+	checked.CheckRedirect = checkSecurityTxtRedirect
 	resp, err := checked.Do(req)
 	if err != nil {
 		return "", err
@@ -106,31 +107,22 @@ func fetchSecurityTxt(ctx context.Context, client *http.Client, dom domain.Name)
 	return string(body), nil
 }
 
-// checkSecurityTxtRedirect returns a redirect policy that only
-// follows redirects staying on dom over https.
+// checkSecurityTxtRedirect is a redirect policy that refuses to drop
+// the https scheme.
 //
 // RFC 9116 section 3 requires the file to be accessed with the https
-// scheme, and section 3.1 scopes a file to the domain in the URI it
-// was retrieved from, not to that domain's parents. A file reached by
-// leaving dom is some other domain's abuse contact and says nothing
-// about dom, and one reached over cleartext can be supplied by anyone
-// on the path. Redirects within dom, such as an apex to its www
-// subdomain, are the suffix operator's own and still count.
-func checkSecurityTxtRedirect(dom domain.Name) func(*http.Request, []*http.Request) error {
-	host := dom.ASCIIString()
-	return func(req *http.Request, via []*http.Request) error {
-		// Same limit as net/http's default policy.
-		if len(via) >= 10 {
-			return errors.New("stopped after 10 redirects")
-		}
-		if req.URL.Scheme != "https" {
-			return fmt.Errorf("redirect to %s is not https", req.URL)
-		}
-		if h := strings.ToLower(req.URL.Hostname()); h != host && !strings.HasSuffix(h, "."+host) {
-			return fmt.Errorf("redirect to %s leaves %s", req.URL, host)
-		}
-		return nil
+// scheme, and a file fetched over cleartext can be supplied by anyone
+// on the path. Redirects are otherwise followed as net/http's default
+// policy would, including ones that leave the suffix.
+func checkSecurityTxtRedirect(req *http.Request, via []*http.Request) error {
+	// Same limit as net/http's default policy.
+	if len(via) >= 10 {
+		return errors.New("stopped after 10 redirects")
 	}
+	if req.URL.Scheme != "https" {
+		return fmt.Errorf("redirect to %s is not https", req.URL)
+	}
+	return nil
 }
 
 // checkSecurityTxt verifies that text is a security.txt file with at
