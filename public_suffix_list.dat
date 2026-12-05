@@ -16811,6 +16811,13 @@ wpsquared.site
 // Submitted by Jung Jin <jungseok.jin@wdc.com>
 remotewd.com
 
+// WeWeb : https://www.weweb.io/
+// Submitted by Adrien GARCIA <production@weweb.io>
+editor-canvas.weweb.app
+editor-canvas-dev.weweb.app
+production.weweb.app
+staging.weweb.app
+
 // Whatbox Inc. : https://whatbox.ca/
 // Submitted by Anthony Ryan <servers@whatbox.ca>
 box.ca
