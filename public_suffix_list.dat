@@ -1,4 +1,4 @@
-// This Source Code Form is subject to the terms of the Mozilla Public
+d// This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
@@ -11310,6 +11310,10 @@ aem.reviews
 // Submitted by Jesse MacFadyen<jessem@adobe.com>
 adobeio-static.net
 adobeioruntime.net
+
+// Adobe Firefly Builder : https://firefly.adobe.com/builder
+// Submitted by Adobe Firefly Builder Team <ffbuilder@adobe.com>
+builder.adobe.app
 
 // Africa.com Web Solutions Ltd : https://registry.africa.com
 // Submitted by Gavin Brown <gavin.brown@centralnic.com>
