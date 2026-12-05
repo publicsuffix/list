@@ -12406,6 +12406,10 @@ cdn.amba.host
 fn.amba.host
 go.amba.host
 
+// Amp Frontier Corporation : https://ampcode.com/
+// Submitted by Quinn Slack <security@ampcode.com>
+onamp.dev
+
 // Anomaly : https://opencode.ai
 // Submitted by Dax Raad <security@anoma.ly>
 opentunnel.xyz
