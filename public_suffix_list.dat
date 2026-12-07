@@ -15457,6 +15457,11 @@ prvcy.page
 observablehq.cloud
 static.observableusercontent.com
 
+// Oblax : https://oblax.io
+// Submitted by Bojan Gavrovski bojan@oblax.io
+*.eu1.oblax.app
+*.eu1.oblax.dev
+
 // omg.dev : https://omg.dev
 // Submitted by omg.dev Security <security@omg.dev>
 omgs.page
