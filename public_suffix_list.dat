@@ -14734,6 +14734,14 @@ lambforge.app
 // Submitted by Luca <publicsuffixlist@lancert.dev>
 lancert.dev
 
+// LangChain, Inc. : https://www.langchain.com
+// Submitted by LangChain Security <security@langchain.dev>
+smithbox.dev
+apac.smithbox.dev
+aws.smithbox.dev
+azure.smithbox.dev
+eu.smithbox.dev
+
 // Laravel Holdings, Inc. : https://laravel.com
 // Submitted by André Valentin & James Brooks <security@laravel.com>
 shiptoday.app
