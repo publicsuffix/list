@@ -7,7 +7,7 @@ Each PSL PR needs to have a description, rationale, indication of DNS validation
 <!-- #### READ THIS FIRST ####
 
 If you haven't yet, please read our guidelines:
-https://github.com/publicsuffix/list/wiki/Guidelines#submit-the-change
+https://github.com/publicsuffix/list/blob/main/docs/guidelines.md#submit-the-change
 
 Also, read them again, as many skip that part and 
 get confused about why their PR is delayed or does
@@ -47,9 +47,11 @@ restrictions.
 -->
 
  * [ ] We are listing *any* third-party limits that we seek to work around in our rationale such as those between iOS 14.5+ and Facebook (see [Issue #1245](https://github.com/publicsuffix/list/issues/1245) as a well-documented example)
+ <!-- FILL IN (CAN BE EMPTY): Third-party limits worked around (keep this line and its END FILL IN) -->
  - [Cloudflare](https://developers.cloudflare.com/learning-paths/get-started/add-domain-to-cf/add-site/)
  - [Let's Encrypt](https://letsencrypt.org/docs/rate-limits/)
- - MAKE SURE TO UPDATE THE FOLLOWING LIST WITH YOUR LIMITATIONS! REMOVE ENTRIES WHICH DO NOT APPLY AS WELL AS REMOVING THIS LINE!
+ - REMOVE THIS LINE after listing any third-party limits above; delete the example entries that do not apply.
+ <!-- END FILL IN -->
 
 <!--
 The purpose of the question above is to expose limit workarounds.
@@ -86,8 +88,8 @@ that uses the PSL operates correctly. Typically, both are solved or
 neither.
 -->
 
- * [ ] The [Guidelines](https://github.com/publicsuffix/list/wiki/Guidelines) were carefully _read_ and _understood_, and this request conforms to them.
- * [ ] The submission follows the [Guidelines](https://github.com/publicsuffix/list/wiki/Format) on formatting and sorting.
+ * [ ] The [Guidelines](https://github.com/publicsuffix/list/blob/main/docs/guidelines.md) were carefully _read_ and _understood_, and this request conforms to them.
+ * [ ] The submission follows the [Guidelines](https://github.com/publicsuffix/list/blob/main/docs/format.md) on formatting and sorting.
 
 <!-- 
 Sorting and formatting of the entries is outlined in the guidelines 
@@ -108,13 +110,22 @@ This email address will be used for any required verification or inquiries regar
 <!--
 Please confirm that you have accessible abuse contact information on your website. 
 
-At a minimum, you must provide an abuse contact either in the form of an email address or a web form that can be used to report abuse. This contact should be easily accessible to allow concerned parties to notify the registry or subdomain operator directly when malicious activities such as phishing, malware, or abuse are detected. For example, if you provide subdomains at example.com, where users may register subdomains such as clientname.example.com, then in case of abuse, reporters should be able to visit example.com and easily find the relevant abuse contact information.
+For each submitted PRIVATE suffix, all of the following must be in place:
+
+- a website for the suffix with a page giving abuse reporting instructions, accessible without login;
+- working abuse@<suffix> and security@<suffix> mailboxes (RFC 2142, RFC 6650);
+- a security.txt file at https://<suffix>/.well-known/security.txt with a Contact field (RFC 9116).
+
+These contacts should be easily accessible to allow concerned parties to notify the registry or subdomain operator directly when malicious activities such as phishing, malware, or abuse are detected. For example, if you provide subdomains at example.com, where users may register subdomains such as clientname.example.com, then in case of abuse, reporters should be able to visit example.com and easily find the relevant abuse contact information.
 -->
 
-* [ ] Abuse contact information (email or web form) is available and easily accessible.
+* [ ] An abuse reporting page, working abuse@ and security@ mailboxes, and a security.txt file with a Contact field are all available and easily accessible.
 
-  URL where abuse contact or abuse reporting form can be found: 
+  URL where abuse reporting instructions can be found: 
   <!-- Provide the URL where an Internet user can access the abuse contact information -->
+  <!-- FILL IN: Abuse contact URL (keep this line and its END FILL IN) -->
+
+  <!-- END FILL IN -->
 
 ---
 
@@ -139,7 +150,7 @@ priority, so if something gets broken by your PR, it will potentially
 stay that way for an indefinite period of time (typically long).
 -->
 
-(Link: [about propagation/expectations](https://github.com/publicsuffix/list/wiki/Guidelines#appropriate-expectations-on-derivative-propagation-use-or-inclusion))
+(Link: [about propagation/expectations](https://github.com/publicsuffix/list/blob/main/docs/guidelines.md#appropriate-expectations-on-derivative-propagation-use-or-inclusion))
 
  * [ ] *Yes, I understand*. I could break my organization's website cookies and cause other issues, and the rollback timing is acceptable. *Proceed anyway*.
 ---
@@ -171,8 +182,15 @@ the submitting org, specifically with context/connection
 to this request.
 -->
 
+<!-- FILL IN: Description of Organization (keep this line and its END FILL IN) -->
+
+<!-- END FILL IN -->
+
 **Organization Website:**
 <!-- Provide the website address of the org as a full URL (i.e. https://example.com) -->
+<!-- FILL IN: Organization Website (keep this line and its END FILL IN) -->
+
+<!-- END FILL IN -->
 
 ## Reason for PSL Inclusion
 <!--
@@ -195,6 +213,10 @@ for which your PR should be included in the PSL. There is no
 upper limit, but six paragraphs seems like a rational stop.
 -->
 
+<!-- FILL IN: Reason for PSL Inclusion (keep this line and its END FILL IN) -->
+
+<!-- END FILL IN -->
+
 **Number of THOUSANDS of distinct users this request is being made to serve:**
 <!-- 
 The guidelines state that PSL inclusion is considered only for 
@@ -209,6 +231,9 @@ or interact with the namespace(s).
 
 Please provide us this count, and identify if this is current 
 actual count or an estimate. -->
+<!-- FILL IN: Number of thousands of distinct users (keep this line and its END FILL IN) -->
+
+<!-- END FILL IN -->
 
 ## DNS Verification
 <!--
@@ -234,3 +259,6 @@ We ask that you leave this record in place while you want
 your entry to remain in the PSL, so that future (TBD) 
 automation can remove entries where the record is not present.
 -->
+<!-- FILL IN: DNS verification records (keep this line and its END FILL IN) -->
+
+<!-- END FILL IN -->
