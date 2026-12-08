@@ -12418,6 +12418,11 @@ go.amba.host
 // Submitted by Quinn Slack <security@ampcode.com>
 onamp.dev
 
+// AndDeploy : https://anddeploy.com
+// Submitted by AndDeploy <admin@anddeploy.com>
+anddeploy.app
+db.anddeploy.app
+
 // Anomaly : https://opencode.ai
 // Submitted by Dax Raad <security@anoma.ly>
 opentunnel.xyz
