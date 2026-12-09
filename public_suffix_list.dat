@@ -5855,9 +5855,13 @@ mil.to
 net.to
 org.to
 
-// tr : https://nic.tr/
+// tr : https://nic.tr/ -> https://www.trabis.gov.tr/
+// https://www.iana.org/domains/root/db/tr.html
 // https://nic.tr/forms/eng/policies.pdf
+// Archive: https://web.archive.org/web/20220119133434/https://nic.tr/forms/eng/policies.pdf
 // https://nic.tr/index.php?USRACTN=PRICELST
+// Archive: https://web.archive.org/web/20220516183621/https://nic.tr/index.php?USRACTN=PRICELST
+// Source: https://en.wikipedia.org/wiki/.tr
 tr
 av.tr
 bbs.tr
@@ -5874,6 +5878,7 @@ kep.tr
 mil.tr
 name.tr
 net.tr
+nom.tr
 org.tr
 pol.tr
 tel.tr
@@ -5881,9 +5886,15 @@ tsk.tr
 tv.tr
 web.tr
 // Used by Northern Cyprus
+// Source: https://en.wikipedia.org/wiki/Northern_Cyprus
+// Source: https://en.wikipedia.org/wiki/Ct.tr -> https://en.wikipedia.org/wiki/.tr#.ct.tr_and_.nc.tr
+// Source: https://tr.wikipedia.org/wiki/Kuzey_K%C4%B1br%C4%B1s_T%C3%BCrk_Cumhuriyeti#mwAos
+// Source: https://tr.wikipedia.org/wiki/.tr#%C4%B0kinci_seviye_alan_adlar%C4%B1
 nc.tr
+ct.tr
 // Used by government agencies of Northern Cyprus
 gov.nc.tr
+gov.ct.tr
 
 // tt : https://www.nic.tt/
 // Confirmed by registry <admin@nic.tt> 2024-11-19
