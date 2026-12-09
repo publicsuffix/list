@@ -284,13 +284,13 @@ func validateTXTRecords(ctx context.Context, b Block, client *github.Repo, prHis
 	collect := taskgroup.Gather(start, checker.processLookupResult)
 
 	for _, suf := range BlocksOfType[*Suffix](b) {
-		if !suf.Changed() || exemptFromTXT(suf.Domain) {
+		if !suf.Changed() || exemptFromTXT(suf) {
 			continue
 		}
 		collect.Run(func() txtResult { return checker.checkTXT(suf, suf.Domain) })
 	}
 	for _, wild := range BlocksOfType[*Wildcard](b) {
-		if !wild.Changed() || exemptFromTXT(wild.Domain) {
+		if !wild.Changed() || exemptFromTXT(wild) {
 			continue
 		}
 		collect.Run(func() txtResult { return checker.checkTXT(wild, wild.Domain) })
