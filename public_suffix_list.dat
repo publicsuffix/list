@@ -5890,11 +5890,11 @@ web.tr
 // Source: https://en.wikipedia.org/wiki/Ct.tr -> https://en.wikipedia.org/wiki/.tr#.ct.tr_and_.nc.tr
 // Source: https://tr.wikipedia.org/wiki/Kuzey_K%C4%B1br%C4%B1s_T%C3%BCrk_Cumhuriyeti#mwAos
 // Source: https://tr.wikipedia.org/wiki/.tr#%C4%B0kinci_seviye_alan_adlar%C4%B1
-nc.tr
 ct.tr
+nc.tr
 // Used by government agencies of Northern Cyprus
-gov.nc.tr
 gov.ct.tr
+gov.nc.tr
 
 // tt : https://www.nic.tt/
 // Confirmed by registry <admin@nic.tt> 2024-11-19
