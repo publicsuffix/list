@@ -12555,6 +12555,10 @@ myfritz.net
 *.awdev.ca
 *.advisor.ws
 
+// Awen : https://www.awen.ai
+// Submitted by Paul-Louis Bautes <security@awen.ai>
+frame.awenusercontent.com
+
 // AZ.pl sp. z.o.o : https://az.pl
 // Submitted by Krzysztof Wolski <krzysztof.wolski@home.eu>
 ecommerce-shop.pl
