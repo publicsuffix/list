@@ -214,6 +214,19 @@ func (e ErrIDNADeviation) Error() string {
 	return fmt.Sprintf("%s: %q contains an IDNA deviation character (ß, ς, ZWNJ or ZWJ), which IDNA2003 and IDNA2008 map to different domain names", e.SrcRange().LocationString(), e.Name)
 }
 
+// ErrIDNA2003Mismatch reports that a suffix, wildcard or wildcard
+// exception names one domain under IDNA2008 and another under
+// IDNA2003.
+type ErrIDNA2003Mismatch struct {
+	Name     string
+	IDNA2003 string
+	Block    // Suffix or Wildcard
+}
+
+func (e ErrIDNA2003Mismatch) Error() string {
+	return fmt.Sprintf("%s: %q is read as %q by IDNA2003 consumers, so the rule names a different domain depending on the IDNA version", e.SrcRange().LocationString(), e.Name, e.IDNA2003)
+}
+
 type ErrMissingTXTRecord struct {
 	Block
 }

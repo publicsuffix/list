@@ -12,12 +12,14 @@ import (
 	"strconv"
 	"strings"
 	"time"
+	"unicode"
 
 	"github.com/creachadair/mds/mapset"
 	"github.com/creachadair/taskgroup"
 	"github.com/publicsuffix/list/tools/internal/domain"
 	"github.com/publicsuffix/list/tools/internal/githistory"
 	"github.com/publicsuffix/list/tools/internal/github"
+	"golang.org/x/text/unicode/norm"
 )
 
 // ValidateOffline runs offline validations on a parsed PSL.
@@ -33,6 +35,7 @@ func ValidateOffline(l *List) []error {
 	ret = append(ret, validateExpectedSections(l)...)
 	ret = append(ret, validateSuffixUniqueness(l)...)
 	ret = append(ret, validateIDNADeviations(l)...)
+	ret = append(ret, validateIDNA2003Mapping(l)...)
 
 	return ret
 }
@@ -170,6 +173,84 @@ func validateIDNADeviations(block Block) (errs []error) {
 		for _, exc := range wildcard.Exceptions {
 			if strings.ContainsAny(exc.String(), idnaDeviations) {
 				errs = append(errs, ErrIDNADeviation{"!" + exc.String() + "." + base, wildcard})
+			}
+		}
+	}
+
+	return errs
+}
+
+// idna2003Deleted are the characters of RFC 3454 table B.1, which
+// IDNA2003 deletes from a label.
+var idna2003Deleted = []rune{
+	0x00ad, 0x034f, 0x1806, 0x180b, 0x180c, 0x180d,
+	0x200b, 0x200c, 0x200d, 0x2060,
+	0xfe00, 0xfe01, 0xfe02, 0xfe03, 0xfe04, 0xfe05, 0xfe06, 0xfe07,
+	0xfe08, 0xfe09, 0xfe0a, 0xfe0b, 0xfe0c, 0xfe0d, 0xfe0e, 0xfe0f,
+	0xfeff,
+}
+
+// idna2003Name returns name as IDNA2003's nameprep (RFC 3491) reads
+// it: the characters of RFC 3454 table B.1 are deleted, the rest are
+// case mapped, and the result is normalized to NFKC.
+func idna2003Name(name string) string {
+	var b strings.Builder
+	for _, r := range name {
+		if slices.Contains(idna2003Deleted, r) {
+			continue
+		}
+		b.WriteRune(unicode.ToLower(r))
+	}
+	return norm.NFKC.String(b.String())
+}
+
+// validateIDNA2003Mapping verifies that suffixes, wildcards and
+// wildcard exceptions name the same domain under IDNA2003 as they do
+// under the IDNA2008 processing in package domain.
+//
+// Two kinds of character that nameprep still maps are left alone by
+// non-transitional UTS #46: U+1806, which table B.1 deletes, so
+// "ab<U+1806>.example" becomes "ab.example"; and the uppercase
+// Cherokee letters U+13A0 to U+13F5, which UTS #46 keeps unmapped so
+// that labels registered before Unicode 8.0 added the lowercase
+// Cherokee block stay valid, while nameprep lowercases them into
+// that block. A rule containing one of them names one domain to the
+// _psl TXT and security.txt checks, which both use the IDNA2008
+// A-label, and another to consumers that convert rules with Python's
+// IDNA2003 codec, among them Firefox's prepare_tlds.py and libpsl's
+// psl-make-dafsa.
+//
+// validateIDNADeviations reports the same hazard for the UTS #46
+// deviation characters. Comparing the mapped name rather than
+// listing characters covers the rest of the divergence, and does not
+// need revisiting when Unicode assigns more case mappings.
+func validateIDNA2003Mapping(block Block) (errs []error) {
+	for _, suffix := range BlocksOfType[*Suffix](block) {
+		if !suffix.Changed() {
+			continue
+		}
+		name := suffix.Domain.String()
+		if mapped := idna2003Name(name); mapped != name {
+			errs = append(errs, ErrIDNA2003Mismatch{name, mapped, suffix})
+		}
+	}
+
+	for _, wildcard := range BlocksOfType[*Wildcard](block) {
+		if !wildcard.Changed() {
+			continue
+		}
+		base := wildcard.Domain.String()
+		if mapped := idna2003Name(base); mapped != base {
+			errs = append(errs, ErrIDNA2003Mismatch{"*." + base, "*." + mapped, wildcard})
+		}
+		for _, exc := range wildcard.Exceptions {
+			label := exc.String()
+			if mapped := idna2003Name(label); mapped != label {
+				errs = append(errs, ErrIDNA2003Mismatch{
+					"!" + label + "." + base,
+					"!" + mapped + "." + base,
+					wildcard,
+				})
 			}
 		}
 	}
