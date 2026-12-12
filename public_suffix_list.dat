@@ -16396,6 +16396,10 @@ my.de
 *.nxa.eu
 nx.gw
 
+// SpaceApp : https://spaceapp.dev
+// Submitted by SpaceApp Security <security@spaceapp.dev>
+on.spaceapp.dev
+
 // SpaceXSI : https://x.ai/
 // Submitted by Benson Liu <security@x.ai>
 *.apps.grok.bot
