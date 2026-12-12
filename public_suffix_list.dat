@@ -16206,6 +16206,24 @@ waw.scw.site
 // Submitted by Hanno Böck <hanno@schokokeks.org>
 schokokeks.net
 
+// Schwarz Digits Cloud GmbH & Co. KG : https://stackit.com/en
+// Submitted by Schwarz Digits Cloud GmbH & Co. KG <psl-maintainers@stackit.cloud>
+// CDN
+cdn.onstackit.cloud
+// CloudFoundry
+apps.01.cf.eu01.onstackit.cloud
+apps.01.cf.eu01.stackit.cloud
+// DNS
+runs.onstackit.cloud
+stackit.gg
+stackit.rocks
+stackit.run
+stackit.zone
+// Storage
+dataplatform.storage.eu01.onstackit.cloud
+object.storage.eu01.onstackit.cloud
+object.storage.eu02.onstackit.cloud
+
 // Scottish Government : https://www.gov.scot
 // Submitted by Martin Ellis <digital-publishing@gov.scot>
 gov.scot
@@ -16455,14 +16473,6 @@ bolt.host
 // Stackhero : https://www.stackhero.io
 // Submitted by Adrien Gillon <adrien+public-suffix-list@stackhero.io>
 stackhero-network.com
-
-// STACKIT GmbH & Co. KG : https://www.stackit.de/en/
-// Submitted by STACKIT-DNS Team (Simon Stier) <dns@stackit.cloud>
-runs.onstackit.cloud
-stackit.gg
-stackit.rocks
-stackit.run
-stackit.zone
 
 // Stackryze : https://stackryze.com
 // Submitted by Sudheer Bhuvana <security@stackryze.com>
