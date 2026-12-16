@@ -23,6 +23,9 @@ jobs:
       - name: Run Go unit tests
         run: go test -C ./tools -v ./...
 
+      - name: Run PR template check unit tests
+        run: python3 -m unittest discover -v -s .github/scripts
+
       - name: Install dependencies
         run: sudo apt install -y autopoint
 
