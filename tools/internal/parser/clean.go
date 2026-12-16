@@ -165,6 +165,22 @@ func sortSection(s *Section) []error {
 		thisGroupStart int
 	)
 
+	// lastSuffixes returns the final suffix block of the last group in
+	// groups, or nil if none of the groups contain one. The amazon
+	// group ends with the comment that closes it, so the last block of
+	// a group is not always a Suffixes.
+	lastSuffixes := func(groups []group) *Suffixes {
+		for i := len(groups) - 1; i >= 0; i-- {
+			blocks := groups[i].Blocks
+			for j := len(blocks) - 1; j >= 0; j-- {
+				if s, ok := blocks[j].(*Suffixes); ok {
+					return s
+				}
+			}
+		}
+		return nil
+	}
+
 	sortAndCheck := func(groups []group) {
 		if len(groups) == 0 {
 			return
@@ -174,14 +190,15 @@ func sortSection(s *Section) []error {
 			return compareCommentText(a.Key, b.Key)
 		})
 
+		last := lastSuffixes(groups)
 		if prevGroupEnd == nil {
 			// First group.
-			lastGroup := groups[len(groups)-1]
-			prevGroupEnd = lastGroup.Blocks[len(lastGroup.Blocks)-1].(*Suffixes)
+			prevGroupEnd = last
 		} else if compareCommentText(prevGroupEnd.Info.Name, groups[0].Key) <= 0 {
 			// Inter-group order is correct.
-			lastGroup := groups[len(groups)-1]
-			prevGroupEnd = lastGroup.Blocks[len(lastGroup.Blocks)-1].(*Suffixes)
+			if last != nil {
+				prevGroupEnd = last
+			}
 		} else {
 			// Wrong inter-group order. Report error and keep the same
 			// prevGroupEnd, since it's bigger.
