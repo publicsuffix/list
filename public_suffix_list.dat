@@ -15243,6 +15243,11 @@ srv.us
 gh.srv.us
 gl.srv.us
 
+// PencilNav : https://pencilnav.dev
+// Submitted by PencilNav <pencilnav-psl@pencilnav.dev>
+*.publicsuffix.net
+!exclude.publicsuffix.net
+
 // Peplink | Pepwave : http://peplink.com/
 // Submitted by Steve Leung <steveleung@peplink.com>
 mypep.link
