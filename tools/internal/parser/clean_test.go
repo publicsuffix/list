@@ -477,6 +477,52 @@ func TestClean(t *testing.T) {
 		},
 
 		{
+			name: "sort_private_section_amazon_block_before_comment",
+			in: list(
+				// Sorted correctly. The amazon block is the last one
+				// before the comment, so it is the last of the groups
+				// being sorted, and it ends with the comment that
+				// closes it rather than with a suffix block.
+				section(1, 1, "PRIVATE DOMAINS",
+					suffixes(1, 1, info("AAA", nil, nil, nil, true),
+						comment(1, "AAA"),
+						suffix(2, "bar"),
+					),
+					comment(2, "Amazon : https://www.amazon.com", "Several blocks follow"),
+					suffixes(3, 3, info("AWS", nil, nil, nil, true),
+						comment(1, "AWS"),
+						suffix(2, "foo"),
+					),
+					comment(4, "concludes Amazon"),
+					comment(5, "Random comment"),
+					suffixes(6, 6, info("Zork", nil, nil, nil, true),
+						comment(1, "Zork"),
+						suffix(2, "qux"),
+					),
+				),
+			),
+			want: list(
+				section(1, 1, "PRIVATE DOMAINS",
+					suffixes(1, 1, info("AAA", nil, nil, nil, true),
+						comment(1, "AAA"),
+						suffix(2, "bar"),
+					),
+					comment(2, "Amazon : https://www.amazon.com", "Several blocks follow"),
+					suffixes(3, 3, info("AWS", nil, nil, nil, true),
+						comment(1, "AWS"),
+						suffix(2, "foo"),
+					),
+					comment(4, "concludes Amazon"),
+					comment(5, "Random comment"),
+					suffixes(6, 6, info("Zork", nil, nil, nil, true),
+						comment(1, "Zork"),
+						suffix(2, "qux"),
+					),
+				),
+			),
+		},
+
+		{
 			name: "rewrite_metadata_full_replace",
 			in: list(
 				suffixes(1, 1,
