@@ -39,20 +39,40 @@ import sys
 # A submitter must delete every line carrying this token.
 SENTINEL = "REMOVE THIS LINE"
 
-COMMENT_RE = re.compile(r"<!--.*?-->", re.DOTALL)
-CHECKBOX_RE = re.compile(r"^\s*[-*]\s*\[( |x|X)\]\s*(.*\S)\s*$")
+COMMENT_OPEN = "<!--"
+COMMENT_CLOSE = "-->"
+
+# The patterns below run over a pull request body, so every quantifier has to
+# be pinned by the token that follows it. Two quantifiers that can consume the
+# same characters make the engine try each way of splitting them, which turns
+# a run of spaces in the body into minutes of backtracking.
+CHECKBOX_RE = re.compile(r"^\s*[-*]\s*\[( |x|X)\]\s*(\S.*)$")
 CHECKBOX_STATE_RE = re.compile(r"\[[ xX]\]")
 # The optional "(...)" after the name is a human note (e.g. "keep this line")
-# and is ignored; the field name is everything up to it.
+# and is ignored; the field name is everything up to it. Trailing whitespace
+# stays in the name, and the caller strips it.
 SLOT_RE = re.compile(
-    r"<!--\s*FILL IN\s*(\(CAN BE EMPTY\))?\s*:\s*([^(]*?)\s*(?:\([^)]*\))?\s*-->"
+    r"<!--\s*FILL IN\s*(?:(\(CAN BE EMPTY\))\s*)?:([^(]*)(?:\([^)]*\)\s*)?-->"
     r"(.*?)<!--\s*END FILL IN\s*-->",
     re.DOTALL,
 )
 
 
 def strip_comments(text):
-    return COMMENT_RE.sub("", text)
+    """Remove each HTML comment, leaving an unclosed one in place."""
+    out = []
+    pos = 0
+    while True:
+        start = text.find(COMMENT_OPEN, pos)
+        if start < 0:
+            break
+        end = text.find(COMMENT_CLOSE, start + len(COMMENT_OPEN))
+        if end < 0:
+            break
+        out.append(text[pos:start])
+        pos = end + len(COMMENT_CLOSE)
+    out.append(text[pos:])
+    return "".join(out)
 
 
 def normalize(text):
