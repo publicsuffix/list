@@ -14349,6 +14349,11 @@ here.now
 herokuapp.com
 *.compute.herokuapp.com
 
+// Hex : https://hex.pm
+// Submitted by Hex Security <security@hex.pm>
+hexdocs.pm
+hexorgs.pm
+
 // Heyflow : https://www.heyflow.com
 // Submitted by Mirko Nitschke <tech@heyflow.com>
 heyflow.page
