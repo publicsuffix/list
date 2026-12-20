@@ -7,7 +7,7 @@ Each PSL PR needs to have a description, rationale, indication of DNS validation
 <!-- #### READ THIS FIRST ####
 
 If you haven't yet, please read our guidelines:
-https://github.com/publicsuffix/list/wiki/Guidelines#submit-the-change
+https://github.com/publicsuffix/list/blob/main/docs/guidelines.md#submit-the-change
 
 Also, read them again, as many skip that part and 
 get confused about why their PR is delayed or does
@@ -88,8 +88,8 @@ that uses the PSL operates correctly. Typically, both are solved or
 neither.
 -->
 
- * [ ] The [Guidelines](https://github.com/publicsuffix/list/wiki/Guidelines) were carefully _read_ and _understood_, and this request conforms to them.
- * [ ] The submission follows the [Guidelines](https://github.com/publicsuffix/list/wiki/Format) on formatting and sorting.
+ * [ ] The [Guidelines](https://github.com/publicsuffix/list/blob/main/docs/guidelines.md) were carefully _read_ and _understood_, and this request conforms to them.
+ * [ ] The submission follows the [Guidelines](https://github.com/publicsuffix/list/blob/main/docs/format.md) on formatting and sorting.
 
 <!-- 
 Sorting and formatting of the entries is outlined in the guidelines 
@@ -110,12 +110,18 @@ This email address will be used for any required verification or inquiries regar
 <!--
 Please confirm that you have accessible abuse contact information on your website. 
 
-At a minimum, you must provide an abuse contact either in the form of an email address or a web form that can be used to report abuse. This contact should be easily accessible to allow concerned parties to notify the registry or subdomain operator directly when malicious activities such as phishing, malware, or abuse are detected. For example, if you provide subdomains at example.com, where users may register subdomains such as clientname.example.com, then in case of abuse, reporters should be able to visit example.com and easily find the relevant abuse contact information.
+For each submitted PRIVATE suffix, all of the following must be in place:
+
+- a website for the suffix with a page giving abuse reporting instructions, accessible without login;
+- working abuse@<suffix> and security@<suffix> mailboxes (RFC 2142, RFC 6650);
+- a security.txt file at https://<suffix>/.well-known/security.txt with a Contact field (RFC 9116).
+
+These contacts should be easily accessible to allow concerned parties to notify the registry or subdomain operator directly when malicious activities such as phishing, malware, or abuse are detected. For example, if you provide subdomains at example.com, where users may register subdomains such as clientname.example.com, then in case of abuse, reporters should be able to visit example.com and easily find the relevant abuse contact information.
 -->
 
-* [ ] Abuse contact information (email or web form) is available and easily accessible.
+* [ ] An abuse reporting page, working abuse@ and security@ mailboxes, and a security.txt file with a Contact field are all available and easily accessible.
 
-  URL where abuse contact or abuse reporting form can be found: 
+  URL where abuse reporting instructions can be found: 
   <!-- Provide the URL where an Internet user can access the abuse contact information -->
   <!-- FILL IN: Abuse contact URL (keep this line and its END FILL IN) -->
 
@@ -144,7 +150,7 @@ priority, so if something gets broken by your PR, it will potentially
 stay that way for an indefinite period of time (typically long).
 -->
 
-(Link: [about propagation/expectations](https://github.com/publicsuffix/list/wiki/Guidelines#appropriate-expectations-on-derivative-propagation-use-or-inclusion))
+(Link: [about propagation/expectations](https://github.com/publicsuffix/list/blob/main/docs/guidelines.md#appropriate-expectations-on-derivative-propagation-use-or-inclusion))
 
  * [ ] *Yes, I understand*. I could break my organization's website cookies and cause other issues, and the rollback timing is acceptable. *Proceed anyway*.
 ---
