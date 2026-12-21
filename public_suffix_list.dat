@@ -15572,7 +15572,7 @@ eureka.zone
 omniwe.site
 
 // One.com : https://www.one.com/
-// Submitted by Jacob Bunk Nielsen <jbn@one.com>
+// Submitted by Jacob Bunk Nielsen <dns@one.com>
 123webseite.at
 123website.be
 simplesite.com.br
@@ -15588,6 +15588,7 @@ simplesite.gr
 123website.lu
 123website.nl
 123hjemmeside.no
+app-platform.one
 service.one
 website.one
 simplesite.pl
