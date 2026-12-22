@@ -14307,10 +14307,6 @@ greybull.site
 günstigbestellen.de
 günstigliefern.de
 
-// GV.UY : https://nic.gv.uy
-// Submitted by cheng <admin@mailto.al>
-gv.uy
-
 // Hackclub Nest : https://hackclub.app
 // Submitted by Cyteon <admins@hackclub.app>
 hackclub.app
@@ -15554,6 +15550,10 @@ pointto.us
 // NodeArt : https://nodeart.io
 // Submitted by Konstantin Nosov <Nosov@nodeart.io>
 stage.nodeart.io
+
+// NodeLoc : https://nodeloc.com/
+// Submitted by James <support@yunamo.com>
+gv.uy
 
 // Noop : https://noop.app
 // Submitted by Nathaniel Schweinberg <noop@rearc.io>
