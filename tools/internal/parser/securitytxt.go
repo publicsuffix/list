@@ -126,8 +126,8 @@ func checkSecurityTxtRedirect(req *http.Request, via []*http.Request) error {
 }
 
 // checkSecurityTxt verifies that text is a security.txt file with at
-// least one Contact field and an Expires field that is not in the
-// past relative to now, as required by RFC 9116.
+// least one Contact field that has a value, and an Expires field that
+// is not in the past relative to now, as required by RFC 9116.
 func checkSecurityTxt(text string, now time.Time) error {
 	var hasContact bool
 	var expires string
@@ -144,7 +144,12 @@ func checkSecurityTxt(text string, now time.Time) error {
 		// RFC 9116 field names are case-insensitive.
 		switch strings.ToLower(strings.TrimSpace(name)) {
 		case "contact":
-			hasContact = true
+			// RFC 9116 section 2.5.3 requires the value to be a URI,
+			// so a Contact field with nothing after the colon names
+			// no contact at all.
+			if strings.TrimSpace(value) != "" {
+				hasContact = true
+			}
 		case "expires":
 			expires = strings.TrimSpace(value)
 		}
