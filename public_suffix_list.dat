@@ -16064,6 +16064,10 @@ rhcloud.com
 // Submitted by Andrew Farries <andrew.farries@red-gate.com>
 instances.spawn.cc
 
+// Redo : https://redo.com
+// Submitted by Redo Security <security@redo.com>
+apps.redo.cloud
+
 // Redpanda Data : https://redpanda.com
 // Submitted by Infrastructure Team <security@redpanda.com>
 *.clusters.rdpa.co
