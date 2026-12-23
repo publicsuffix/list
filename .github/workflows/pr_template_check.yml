@@ -72,8 +72,7 @@ jobs:
             gh pr edit "$PR" --repo "$REPO" --remove-label "$LABEL" 2>/dev/null || true
           fi
 
-  # The PR number needed for the TXT record only exists after opening the PR.
-  # Other missing template fields should not prevent checking the live record.
+  # Recheck DNS even if other template fields are still incomplete.
   recheck-dns:
     needs: check-template
     if: ${{ !cancelled() && needs.check-template.outputs.dns_checked == 'true' }}

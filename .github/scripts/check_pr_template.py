@@ -40,6 +40,7 @@ import sys
 
 # A submitter must delete every line carrying this token.
 SENTINEL = "REMOVE THIS LINE"
+DNS_LABEL = "DNS verification via dig"
 
 COMMENT_RE = re.compile(r"<!--.*?-->", re.DOTALL)
 CHECKBOX_RE = re.compile(r"^\s*[-*]\s*\[( |x|X)\]\s*(.*\S)\s*$")
@@ -125,12 +126,11 @@ def dns_just_checked(event):
     """Compare the two bodies from the same edit, even if a later edit arrived."""
     if event.get("action") != "edited":
         return False
-    label = "DNS verification via dig"
-    before = event["changes"].get("body", {}).get("from") or ""
+    before = event.get("changes", {}).get("body", {}).get("from") or ""
     after = event["pull_request"]["body"] or ""
     return (
-        checkbox_state(before, label) is False
-        and checkbox_state(after, label) is True
+        checkbox_state(before, DNS_LABEL) is False
+        and checkbox_state(after, DNS_LABEL) is True
     )
 
 
@@ -201,14 +201,14 @@ def main(argv=None):
 
     output_path = os.environ.get("GITHUB_OUTPUT")
     if output_path:
+        event = {}
         event_path = os.environ.get("GITHUB_EVENT_PATH")
-        recheck_dns = False
         if event_path:
-            with open(event_path, encoding="utf-8") as event:
-                recheck_dns = dns_just_checked(json.load(event))
+            with open(event_path, encoding="utf-8") as handle:
+                event = json.load(handle)
         with open(output_path, "a", encoding="utf-8") as handle:
             handle.write("result=" + ("fail" if problems else "pass") + "\n")
-            if recheck_dns:
+            if dns_just_checked(event):
                 handle.write("dns_checked=true\n")
 
     return 1 if problems else 0
