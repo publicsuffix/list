@@ -16899,6 +16899,13 @@ lifedb.host
 // Submitted by Pasha Sviderski <support@uncloud.run>
 uncld.dev
 
+// Union.ai : https://union.ai
+// Submitted by Union.ai Security <security@union.ai>
+eu-central-1.unionai.cloud
+eu-west-2.unionai.cloud
+hosted.unionai.cloud
+us-west-2.unionai.cloud
+
 // Unison Computing, PBC : https://unison.cloud
 // Submitted by Simon Højberg <security@unison.cloud>
 unison-services.cloud
