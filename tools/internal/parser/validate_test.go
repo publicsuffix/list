@@ -403,6 +403,89 @@ func TestValidateIDNADeviations(t *testing.T) {
 	}
 }
 
+func TestValidateIDNA2003Mapping(t *testing.T) {
+	tests := []struct {
+		name string
+		in   *List
+		want []error
+	}{
+		{
+			name: "ok",
+			in: list(
+				section(1, 2, "PRIVATE DOMAINS",
+					suffixes(2, 3, noInfo,
+						suffix(3, "faß.de"),
+						suffix(4, "παράδειγμα.gr"),
+						wildcard(5, 6, "example.com", "www"),
+					),
+				),
+			),
+			want: nil,
+		},
+
+		{
+			name: "uppercase_cherokee_suffix",
+			in: list(
+				section(1, 2, "PRIVATE DOMAINS",
+					suffixes(2, 3, noInfo,
+						suffix(3, "\u13a0a.example"),
+					),
+				),
+			),
+			want: []error{
+				ErrIDNA2003Mismatch{"\u13a0a.example", "\uab70a.example", suffix(3, "\u13a0a.example")},
+			},
+		},
+
+		{
+			name: "todo_soft_hyphen_wildcard",
+			in: list(
+				section(1, 2, "PRIVATE DOMAINS",
+					suffixes(2, 3, noInfo,
+						wildcard(3, 4, "ab\u1806.example"),
+					),
+				),
+			),
+			want: []error{
+				ErrIDNA2003Mismatch{"*.ab\u1806.example", "*.ab.example", wildcard(3, 4, "ab\u1806.example")},
+			},
+		},
+
+		{
+			name: "uppercase_cherokee_exception",
+			in: list(
+				section(1, 2, "PRIVATE DOMAINS",
+					suffixes(2, 3, noInfo,
+						wildcard(3, 5, "example.com", "\u13a0a", "www"),
+					),
+				),
+			),
+			want: []error{
+				ErrIDNA2003Mismatch{"!\u13a0a.example.com", "!\uab70a.example.com", wildcard(3, 5, "example.com", "\u13a0a", "www")},
+			},
+		},
+
+		{
+			name: "unchanged",
+			in: list(
+				section(1, 2, "PRIVATE DOMAINS",
+					suffixes(2, 3, noInfo,
+						markUnchanged(suffix(3, "\u13a0a.example")),
+					),
+				),
+			),
+			want: nil,
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			got := validateIDNA2003Mapping(tc.in)
+			checkDiff(t, "validateIDNA2003Mapping", got, tc.want)
+		})
+	}
+}
+
 func TestValidateOffline(t *testing.T) {
 	in := list(
 		section(1, 3, "ICANN DOMAINS",
@@ -417,6 +500,7 @@ func TestValidateOffline(t *testing.T) {
 				suffix(8, "bar.com"),
 				suffix(9, "www.foo.com"),
 				suffix(10, "faß.de"),
+				suffix(11, "\u13a0a.example"),
 			),
 		),
 		section(10, 11, "NON EUCLIDEAN DOMAINS"),
@@ -429,6 +513,7 @@ func TestValidateOffline(t *testing.T) {
 			Wildcard: wildcard(2, 3, "foo.com", "www"),
 		},
 		ErrIDNADeviation{"faß.de", suffix(10, "faß.de")},
+		ErrIDNA2003Mismatch{"\u13a0a.example", "\uab70a.example", suffix(11, "\u13a0a.example")},
 	}
 
 	got := ValidateOffline(in)
