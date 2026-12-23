@@ -13,9 +13,7 @@ func TestExportCheckResultsToGHA(t *testing.T) {
 	tests := []struct {
 		name string
 		errs []error
-		// expiryUncheckable is whether an expiration date was not found.
-		expiryUncheckable bool
-		want              string
+		want string
 	}{
 		{
 			name: "no_errors",
@@ -53,15 +51,19 @@ func TestExportCheckResultsToGHA(t *testing.T) {
 			want: "security_txt=pass\ndns_validation=fail\ndomain_expiry=pass\nexpiry_checkable=pass\n",
 		},
 		{
-			name:              "domain_expires_soon",
-			errs:              []error{parser.ErrDomainExpiresSoon{}},
-			expiryUncheckable: true,
-			want:              "security_txt=pass\ndns_validation=pass\ndomain_expiry=fail\nexpiry_checkable=fail\n",
+			name: "domain_expires_soon",
+			errs: []error{parser.ErrDomainExpiresSoon{}},
+			want: "security_txt=pass\ndns_validation=pass\ndomain_expiry=fail\nexpiry_checkable=pass\n",
 		},
 		{
-			name:              "domain_expiry_uncheckable",
-			expiryUncheckable: true,
-			want:              "security_txt=pass\ndns_validation=pass\ndomain_expiry=unknown\nexpiry_checkable=fail\n",
+			name: "domain_expires_soon_and_uncheckable",
+			errs: []error{parser.ErrDomainExpiresSoon{}, parser.ErrDomainExpiryUncheckable{}},
+			want: "security_txt=pass\ndns_validation=pass\ndomain_expiry=fail\nexpiry_checkable=fail\n",
+		},
+		{
+			name: "domain_expiry_uncheckable",
+			errs: []error{parser.ErrDomainExpiryUncheckable{}},
+			want: "security_txt=pass\ndns_validation=pass\ndomain_expiry=unknown\nexpiry_checkable=fail\n",
 		},
 		{
 			name: "txt_check_failure",
@@ -86,7 +88,7 @@ func TestExportCheckResultsToGHA(t *testing.T) {
 			}
 			t.Setenv("GITHUB_OUTPUT", path)
 
-			if err := exportCheckResultsToGHA(tc.errs, tc.expiryUncheckable); err != nil {
+			if err := exportCheckResultsToGHA(tc.errs); err != nil {
 				t.Fatalf("exportCheckResultsToGHA() = %v, want no error", err)
 			}
 
@@ -106,7 +108,7 @@ func TestExportCheckResultsToGHAOutsideGitHubActions(t *testing.T) {
 	// A relative path would be created here if anything was written.
 	t.Chdir(t.TempDir())
 
-	if err := exportCheckResultsToGHA([]error{parser.ErrMissingSecurityTxt{}}, false); err != nil {
+	if err := exportCheckResultsToGHA([]error{parser.ErrMissingSecurityTxt{}}); err != nil {
 		t.Errorf("exportCheckResultsToGHA() = %v, want no error", err)
 	}
 

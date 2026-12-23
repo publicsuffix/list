@@ -254,12 +254,19 @@ func runCheckPR(env *command.Env, prStr string) error {
 		ctx, cancel := context.WithTimeout(env.Context(), 300*time.Second)
 		defer cancel()
 		onlineErrs := parser.ValidateOnline(ctx, after, &client, prHistory, pr)
-		expiryErrs, expiryUncheckable := parser.ValidateDomainExpiry(ctx, after)
-		onlineErrs = append(onlineErrs, expiryErrs...)
-		if err := exportCheckResultsToGHA(onlineErrs, expiryUncheckable); err != nil {
+		onlineErrs = append(onlineErrs, parser.ValidateDomainExpiry(ctx, after)...)
+		if err := exportCheckResultsToGHA(onlineErrs); err != nil {
 			return err
 		}
-		errs = append(errs, onlineErrs...)
+		for _, err := range onlineErrs {
+			// Submitters can't fix a registry that doesn't provide
+			// expiration dates, so only print these.
+			if _, ok := err.(parser.ErrDomainExpiryUncheckable); ok {
+				fmt.Fprintln(env, "Warning:", err)
+			} else {
+				errs = append(errs, err)
+			}
+		}
 	}
 
 	clean := after.MarshalPSL()
@@ -304,24 +311,19 @@ func runCheckPR(env *command.Env, prStr string) error {
 
 // exportCheckResultsToGHA makes the security.txt, DNS validation and
 // domain expiration results available to later steps of a GitHub
-// Actions workflow, as the security_txt, dns_validation and
-// domain_expiry outputs of the current step. Each is "fail" if errs
-// contains a failure of that check, and "pass" otherwise, except that
-// domain_expiry is "unknown" if there is no failure but
-// expiryUncheckable is true. In addition, expiry_checkable is "fail" if
-// expiryUncheckable is true, and "pass" otherwise. It does nothing when
-// not running in GitHub Actions.
-func exportCheckResultsToGHA(errs []error, expiryUncheckable bool) error {
+// Actions workflow, as the security_txt, dns_validation, domain_expiry
+// and expiry_checkable outputs of the current step. Each is "fail" if
+// errs contains a failure of that check, and "pass" otherwise, except
+// that domain_expiry is "unknown" if it has no failure but
+// expiry_checkable does. It does nothing when not running in GitHub
+// Actions.
+func exportCheckResultsToGHA(errs []error) error {
 	path := os.Getenv("GITHUB_OUTPUT")
 	if path == "" {
 		return nil
 	}
 
-	securityTxt, dnsValidation, domainExpiry := "pass", "pass", "pass"
-	expiryCheckable := "pass"
-	if expiryUncheckable {
-		domainExpiry, expiryCheckable = "unknown", "fail"
-	}
+	securityTxt, dnsValidation, domainExpiry, expiryCheckable := "pass", "pass", "pass", "pass"
 	for _, err := range errs {
 		switch err.(type) {
 		case parser.ErrMissingSecurityTxt, parser.ErrInvalidSecurityTxt:
@@ -330,7 +332,12 @@ func exportCheckResultsToGHA(errs []error, expiryUncheckable bool) error {
 			dnsValidation = "fail"
 		case parser.ErrDomainExpiresSoon:
 			domainExpiry = "fail"
+		case parser.ErrDomainExpiryUncheckable:
+			expiryCheckable = "fail"
 		}
+	}
+	if domainExpiry == "pass" && expiryCheckable == "fail" {
+		domainExpiry = "unknown"
 	}
 
 	f, err := os.OpenFile(path, os.O_APPEND|os.O_WRONLY|os.O_CREATE, 0o644)

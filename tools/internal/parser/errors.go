@@ -302,3 +302,14 @@ type ErrDomainExpiresSoon struct {
 func (e ErrDomainExpiresSoon) Error() string {
 	return fmt.Sprintf("domain %s expires on %s, but must have at least two years of registration remaining", e.Domain, e.Expiry.Format(time.DateOnly))
 }
+
+// ErrDomainExpiryUncheckable reports that the expiration date of a
+// registrable domain could not be determined.
+type ErrDomainExpiryUncheckable struct {
+	Domain domain.Name
+	Err    error
+}
+
+func (e ErrDomainExpiryUncheckable) Error() string {
+	return fmt.Sprintf("could not determine expiration date of domain %s: %v", e.Domain, e.Err)
+}
