@@ -37,9 +37,9 @@ var errNoExpiry = errors.New("no expiration date published")
 // of the organization to be checked.
 //
 // The check is opportunistic: a domain whose expiration date cannot be
-// determined is not an error, but makes confirmed false. confirmed is
-// true if every domain that isn't exempt was found to comply.
-func ValidateDomainExpiry(ctx context.Context, l *List) (errs []error, confirmed bool) {
+// determined, for whatever reason, is not an error, but makes
+// uncheckable true.
+func ValidateDomainExpiry(ctx context.Context, l *List) (errs []error, uncheckable bool) {
 	// Lookups are sequential, to stay below the rate limits of
 	// registries. Give up on what's left when this takes too long.
 	ctx, cancel := context.WithTimeout(ctx, 30*time.Second)
@@ -51,12 +51,11 @@ func ValidateDomainExpiry(ctx context.Context, l *List) (errs []error, confirmed
 	})
 }
 
-func validateDomainExpiry(l *List, now time.Time, fetch func(domain.Name) (time.Time, error)) (errs []error, confirmed bool) {
+func validateDomainExpiry(l *List, now time.Time, fetch func(domain.Name) (time.Time, error)) (errs []error, uncheckable bool) {
 	// Some registries only publish dates, or times in their own timezone,
 	// so compare whole days.
 	minExpiry := now.UTC().Truncate(24*time.Hour).AddDate(2, 0, 0)
 
-	confirmed = true
 	for _, dom := range changedRegistrableDomains(l) {
 		if exemptFromExpiry(dom) {
 			continue
@@ -65,12 +64,12 @@ func validateDomainExpiry(l *List, now time.Time, fetch func(domain.Name) (time.
 		expiry, err := fetch(dom)
 		if err != nil {
 			log.Printf("Skipping expiration date of %s: %v", dom, err)
-			confirmed = false
+			uncheckable = true
 		} else if expiry.Before(minExpiry) {
 			errs = append(errs, ErrDomainExpiresSoon{dom, expiry})
 		}
 	}
-	return errs, confirmed && len(errs) == 0
+	return errs, uncheckable
 }
 
 // changedRegistrableDomains returns the deduplicated registrable

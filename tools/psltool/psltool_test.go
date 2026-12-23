@@ -13,65 +13,65 @@ func TestExportCheckResultsToGHA(t *testing.T) {
 	tests := []struct {
 		name string
 		errs []error
-		// expiryUnknown is whether an expiration date was not found.
-		expiryUnknown bool
-		want          string
+		// expiryUncheckable is whether an expiration date was not found.
+		expiryUncheckable bool
+		want              string
 	}{
 		{
 			name: "no_errors",
 			errs: nil,
-			want: "security_txt=pass\ndns_validation=pass\ndomain_expiry=pass\n",
+			want: "security_txt=pass\ndns_validation=pass\ndomain_expiry=pass\nexpiry_checkable=pass\n",
 		},
 		{
 			name: "unrelated_error",
 			errs: []error{errors.New("file needs reformatting")},
-			want: "security_txt=pass\ndns_validation=pass\ndomain_expiry=pass\n",
+			want: "security_txt=pass\ndns_validation=pass\ndomain_expiry=pass\nexpiry_checkable=pass\n",
 		},
 		{
 			name: "missing_security_txt",
 			errs: []error{errors.New("file needs reformatting"), parser.ErrMissingSecurityTxt{}},
-			want: "security_txt=fail\ndns_validation=pass\ndomain_expiry=pass\n",
+			want: "security_txt=fail\ndns_validation=pass\ndomain_expiry=pass\nexpiry_checkable=pass\n",
 		},
 		{
 			name: "invalid_security_txt",
 			errs: []error{parser.ErrInvalidSecurityTxt{}, errors.New("file needs reformatting")},
-			want: "security_txt=fail\ndns_validation=pass\ndomain_expiry=pass\n",
+			want: "security_txt=fail\ndns_validation=pass\ndomain_expiry=pass\nexpiry_checkable=pass\n",
 		},
 		{
 			name: "missing_txt_record",
 			errs: []error{errors.New("file needs reformatting"), parser.ErrMissingTXTRecord{}},
-			want: "security_txt=pass\ndns_validation=fail\ndomain_expiry=pass\n",
+			want: "security_txt=pass\ndns_validation=fail\ndomain_expiry=pass\nexpiry_checkable=pass\n",
 		},
 		{
 			name: "txt_record_mismatch",
 			errs: []error{parser.ErrTXTRecordMismatch{}},
-			want: "security_txt=pass\ndns_validation=fail\ndomain_expiry=pass\n",
+			want: "security_txt=pass\ndns_validation=fail\ndomain_expiry=pass\nexpiry_checkable=pass\n",
 		},
 		{
 			name: "txt_record_multiple_prs",
 			errs: []error{parser.ErrTXTRecordMultiplePRs{}},
-			want: "security_txt=pass\ndns_validation=fail\ndomain_expiry=pass\n",
+			want: "security_txt=pass\ndns_validation=fail\ndomain_expiry=pass\nexpiry_checkable=pass\n",
 		},
 		{
-			name:          "domain_expires_soon",
-			errs:          []error{parser.ErrDomainExpiresSoon{}},
-			expiryUnknown: true,
-			want:          "security_txt=pass\ndns_validation=pass\ndomain_expiry=fail\n",
+			name:              "domain_expires_soon",
+			errs:              []error{parser.ErrDomainExpiresSoon{}},
+			expiryUncheckable: true,
+			want:              "security_txt=pass\ndns_validation=pass\ndomain_expiry=fail\nexpiry_checkable=fail\n",
 		},
 		{
-			name:          "domain_expiry_unknown",
-			expiryUnknown: true,
-			want:          "security_txt=pass\ndns_validation=pass\ndomain_expiry=unknown\n",
+			name:              "domain_expiry_uncheckable",
+			expiryUncheckable: true,
+			want:              "security_txt=pass\ndns_validation=pass\ndomain_expiry=unknown\nexpiry_checkable=fail\n",
 		},
 		{
 			name: "txt_check_failure",
 			errs: []error{parser.ErrTXTCheckFailure{}},
-			want: "security_txt=pass\ndns_validation=fail\ndomain_expiry=pass\n",
+			want: "security_txt=pass\ndns_validation=fail\ndomain_expiry=pass\nexpiry_checkable=pass\n",
 		},
 		{
 			name: "missing_security_txt_and_txt_record",
 			errs: []error{parser.ErrMissingTXTRecord{}, parser.ErrMissingSecurityTxt{}},
-			want: "security_txt=fail\ndns_validation=fail\ndomain_expiry=pass\n",
+			want: "security_txt=fail\ndns_validation=fail\ndomain_expiry=pass\nexpiry_checkable=pass\n",
 		},
 	}
 
@@ -86,7 +86,7 @@ func TestExportCheckResultsToGHA(t *testing.T) {
 			}
 			t.Setenv("GITHUB_OUTPUT", path)
 
-			if err := exportCheckResultsToGHA(tc.errs, !tc.expiryUnknown); err != nil {
+			if err := exportCheckResultsToGHA(tc.errs, tc.expiryUncheckable); err != nil {
 				t.Fatalf("exportCheckResultsToGHA() = %v, want no error", err)
 			}
 
@@ -106,7 +106,7 @@ func TestExportCheckResultsToGHAOutsideGitHubActions(t *testing.T) {
 	// A relative path would be created here if anything was written.
 	t.Chdir(t.TempDir())
 
-	if err := exportCheckResultsToGHA([]error{parser.ErrMissingSecurityTxt{}}, true); err != nil {
+	if err := exportCheckResultsToGHA([]error{parser.ErrMissingSecurityTxt{}}, false); err != nil {
 		t.Errorf("exportCheckResultsToGHA() = %v, want no error", err)
 	}
 

@@ -31,6 +31,7 @@ jobs:
       security_txt: ${{ steps.check-pr.outputs.security_txt }}
       dns_validation: ${{ steps.check-pr.outputs.dns_validation }}
       domain_expiry: ${{ steps.check-pr.outputs.domain_expiry }}
+      expiry_checkable: ${{ steps.check-pr.outputs.expiry_checkable }}
     steps:
       - name: Check out code
         uses: actions/checkout@v7.0.1
@@ -96,6 +97,7 @@ jobs:
           SECURITY_TXT: ${{ needs.psl-validation.outputs.security_txt }}
           DNS_VALIDATION: ${{ needs.psl-validation.outputs.dns_validation }}
           DOMAIN_EXPIRY: ${{ needs.psl-validation.outputs.domain_expiry }}
+          EXPIRY_CHECKABLE: ${{ needs.psl-validation.outputs.expiry_checkable }}
         run: |
           # label <check result> <label name>
           label() {
@@ -108,3 +110,4 @@ jobs:
           label "$SECURITY_TXT" "Missing security.txt"
           label "$DNS_VALIDATION" "Missing DNS validation"
           label "$DOMAIN_EXPIRY" "Domain not 2y+"
+          label "$EXPIRY_CHECKABLE" "Uncheckable expiration"
