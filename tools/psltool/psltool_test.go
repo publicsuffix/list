@@ -18,47 +18,62 @@ func TestExportCheckResultsToGHA(t *testing.T) {
 		{
 			name: "no_errors",
 			errs: nil,
-			want: "security_txt=pass\ndns_validation=pass\n",
+			want: "security_txt=pass\ndns_validation=pass\ndomain_expiry=pass\nexpiry_checkable=pass\n",
 		},
 		{
 			name: "unrelated_error",
 			errs: []error{errors.New("file needs reformatting")},
-			want: "security_txt=pass\ndns_validation=pass\n",
+			want: "security_txt=pass\ndns_validation=pass\ndomain_expiry=pass\nexpiry_checkable=pass\n",
 		},
 		{
 			name: "missing_security_txt",
 			errs: []error{errors.New("file needs reformatting"), parser.ErrMissingSecurityTxt{}},
-			want: "security_txt=fail\ndns_validation=pass\n",
+			want: "security_txt=fail\ndns_validation=pass\ndomain_expiry=pass\nexpiry_checkable=pass\n",
 		},
 		{
 			name: "invalid_security_txt",
 			errs: []error{parser.ErrInvalidSecurityTxt{}, errors.New("file needs reformatting")},
-			want: "security_txt=fail\ndns_validation=pass\n",
+			want: "security_txt=fail\ndns_validation=pass\ndomain_expiry=pass\nexpiry_checkable=pass\n",
 		},
 		{
 			name: "missing_txt_record",
 			errs: []error{errors.New("file needs reformatting"), parser.ErrMissingTXTRecord{}},
-			want: "security_txt=pass\ndns_validation=fail\n",
+			want: "security_txt=pass\ndns_validation=fail\ndomain_expiry=pass\nexpiry_checkable=pass\n",
 		},
 		{
 			name: "txt_record_mismatch",
 			errs: []error{parser.ErrTXTRecordMismatch{}},
-			want: "security_txt=pass\ndns_validation=fail\n",
+			want: "security_txt=pass\ndns_validation=fail\ndomain_expiry=pass\nexpiry_checkable=pass\n",
 		},
 		{
 			name: "txt_record_multiple_prs",
 			errs: []error{parser.ErrTXTRecordMultiplePRs{}},
-			want: "security_txt=pass\ndns_validation=fail\n",
+			want: "security_txt=pass\ndns_validation=fail\ndomain_expiry=pass\nexpiry_checkable=pass\n",
+		},
+		{
+			name: "domain_expires_soon",
+			errs: []error{parser.ErrDomainExpiresSoon{}},
+			want: "security_txt=pass\ndns_validation=pass\ndomain_expiry=fail\nexpiry_checkable=pass\n",
+		},
+		{
+			name: "domain_expires_soon_and_uncheckable",
+			errs: []error{parser.ErrDomainExpiresSoon{}, parser.ErrDomainExpiryUncheckable{}},
+			want: "security_txt=pass\ndns_validation=pass\ndomain_expiry=fail\nexpiry_checkable=fail\n",
+		},
+		{
+			name: "domain_expiry_uncheckable",
+			errs: []error{parser.ErrDomainExpiryUncheckable{}},
+			want: "security_txt=pass\ndns_validation=pass\ndomain_expiry=unknown\nexpiry_checkable=fail\n",
 		},
 		{
 			name: "txt_check_failure",
 			errs: []error{parser.ErrTXTCheckFailure{}},
-			want: "security_txt=pass\ndns_validation=fail\n",
+			want: "security_txt=pass\ndns_validation=fail\ndomain_expiry=pass\nexpiry_checkable=pass\n",
 		},
 		{
 			name: "missing_security_txt_and_txt_record",
 			errs: []error{parser.ErrMissingTXTRecord{}, parser.ErrMissingSecurityTxt{}},
-			want: "security_txt=fail\ndns_validation=fail\n",
+			want: "security_txt=fail\ndns_validation=fail\ndomain_expiry=pass\nexpiry_checkable=pass\n",
 		},
 	}
 

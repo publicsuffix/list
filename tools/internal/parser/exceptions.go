@@ -54,6 +54,12 @@ func exemptFromTXT(b Block) bool {
 	}
 }
 
+// exemptFromExpiry reports whether dom is exempt from the requirement
+// to have at least two years of registration remaining.
+func exemptFromExpiry(dom domain.Name) bool {
+	return shortTermTLDs.Has(tld(dom))
+}
+
 // adjustTXTPR returns a PR number to use instead of prNum for
 // checking, or prNum unchanged if no adjustment is needed.
 func adjustTXTPR(prNum int) int {
@@ -748,3 +754,11 @@ var txtAcceptPRs = map[string]int{
 	// around as a "valid" entry with an exception.
 	"priv.at": 1851,
 }
+
+// shortTermTLDs are the TLDs whose registries don't let registrants
+// extend a registration to two years or more from now, for example
+// because they only allow renewals for one year, shortly before expiry.
+var shortTermTLDs = mapset.New(
+	"ar", "aw", "be", "cw", "dk", "it", "jp", "kg", "lu", "mc", "no",
+	"pf", "ru", "su", "tn", "рф",
+)
