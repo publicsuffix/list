@@ -15810,6 +15810,11 @@ path.build
 // Submitted by PDAT <security@pdat.cz>
 pdaspace.cz
 
+// PencilNav : https://pencilnav.dev
+// Submitted by PencilNav <pencilnav-psl@pencilnav.dev>
+*.publicsuffix.net
+!excluded.publicsuffix.net
+
 // Peplink | Pepwave : http://peplink.com/
 // Submitted by Steve Leung <steveleung@peplink.com>
 mypep.link
