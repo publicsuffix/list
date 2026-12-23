@@ -15551,10 +15551,6 @@ pointto.us
 // Submitted by Konstantin Nosov <Nosov@nodeart.io>
 stage.nodeart.io
 
-// NodeLoc : https://nodeloc.com/
-// Submitted by James <support@yunamo.com>
-gv.uy
-
 // Noop : https://noop.app
 // Submitted by Nathaniel Schweinberg <noop@rearc.io>
 *.developer.app
@@ -17207,6 +17203,7 @@ usercontent.me
 // Yunamo : https://yunamo.com/
 // Submitted by James <support@yunamo.com>
 loc.cc
+gv.uy
 
 // Yunohost : https://yunohost.org
 // Submitted by Valentin Grimaud <security@yunohost.org>
