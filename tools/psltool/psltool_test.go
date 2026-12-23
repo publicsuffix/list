@@ -2,6 +2,7 @@ package main
 
 import (
 	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
 	"testing"
@@ -11,8 +12,10 @@ import (
 
 func TestExportCheckResultsToGHA(t *testing.T) {
 	tests := []struct {
-		name string
-		errs []error
+		name           string
+		errs           []error
+		securityReview bool
+		// want excludes security_review, which mirrors securityReview.
 		want string
 	}{
 		{
@@ -66,6 +69,11 @@ func TestExportCheckResultsToGHA(t *testing.T) {
 			want: "security_txt=pass\ndns_validation=pass\ndomain_expiry=unknown\nexpiry_checkable=fail\n",
 		},
 		{
+			name:           "security_review",
+			securityReview: true,
+			want:           "security_txt=pass\ndns_validation=pass\ndomain_expiry=pass\nexpiry_checkable=pass\n",
+		},
+		{
 			name: "txt_check_failure",
 			errs: []error{parser.ErrTXTCheckFailure{}},
 			want: "security_txt=pass\ndns_validation=fail\ndomain_expiry=pass\nexpiry_checkable=pass\n",
@@ -88,7 +96,7 @@ func TestExportCheckResultsToGHA(t *testing.T) {
 			}
 			t.Setenv("GITHUB_OUTPUT", path)
 
-			if err := exportCheckResultsToGHA(tc.errs); err != nil {
+			if err := exportCheckResultsToGHA(tc.errs, tc.securityReview); err != nil {
 				t.Fatalf("exportCheckResultsToGHA() = %v, want no error", err)
 			}
 
@@ -96,7 +104,8 @@ func TestExportCheckResultsToGHA(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if want := earlierOutput + tc.want; string(got) != want {
+			want := fmt.Sprintf("%s%ssecurity_review=%t\n", earlierOutput, tc.want, tc.securityReview)
+			if string(got) != want {
 				t.Errorf("GITHUB_OUTPUT contains %q, want %q", got, want)
 			}
 		})
@@ -108,7 +117,7 @@ func TestExportCheckResultsToGHAOutsideGitHubActions(t *testing.T) {
 	// A relative path would be created here if anything was written.
 	t.Chdir(t.TempDir())
 
-	if err := exportCheckResultsToGHA([]error{parser.ErrMissingSecurityTxt{}}); err != nil {
+	if err := exportCheckResultsToGHA([]error{parser.ErrMissingSecurityTxt{}}, true); err != nil {
 		t.Errorf("exportCheckResultsToGHA() = %v, want no error", err)
 	}
 
