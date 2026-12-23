@@ -26,10 +26,13 @@ jobs:
   psl-validation:
     name: PSL validation
     runs-on: ubuntu-latest
-    timeout-minutes: 2
+    timeout-minutes: 4
     outputs:
       security_txt: ${{ steps.check-pr.outputs.security_txt }}
       dns_validation: ${{ steps.check-pr.outputs.dns_validation }}
+      domain_expiry: ${{ steps.check-pr.outputs.domain_expiry }}
+      expiry_checkable: ${{ steps.check-pr.outputs.expiry_checkable }}
+      security_review: ${{ steps.check-pr.outputs.security_review }}
     steps:
       - name: Check out code
         uses: actions/checkout@v7.0.1
@@ -94,6 +97,9 @@ jobs:
           PR: ${{ github.event.pull_request.number }}
           SECURITY_TXT: ${{ needs.psl-validation.outputs.security_txt }}
           DNS_VALIDATION: ${{ needs.psl-validation.outputs.dns_validation }}
+          DOMAIN_EXPIRY: ${{ needs.psl-validation.outputs.domain_expiry }}
+          EXPIRY_CHECKABLE: ${{ needs.psl-validation.outputs.expiry_checkable }}
+          SECURITY_REVIEW: ${{ needs.psl-validation.outputs.security_review }}
         run: |
           # label <check result> <label name>
           label() {
@@ -105,3 +111,9 @@ jobs:
           }
           label "$SECURITY_TXT" "Missing security.txt"
           label "$DNS_VALIDATION" "Missing DNS validation"
+          label "$DOMAIN_EXPIRY" "Domain not 2y+"
+          label "$EXPIRY_CHECKABLE" "Uncheckable expiration"
+          # Maintainers also add this label by hand, so never remove it.
+          if [ "$SECURITY_REVIEW" = "true" ]; then
+            gh pr edit "$PR" --repo "$REPO" --add-label "MAY DESERVE SECURITY REVIEW"
+          fi
