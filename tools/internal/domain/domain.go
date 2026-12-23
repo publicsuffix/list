@@ -69,6 +69,16 @@ func Parse(s string) (Name, error) {
 		// the name rather than force the user to do so.
 		labels = labels[:last]
 	}
+
+	// VerifyDNSLength only takes effect on the ToASCII path, so the
+	// ToUnicode call above accepted the name without checking any
+	// length. Round-trip the canonical form through ToASCII to apply
+	// the limits, otherwise a name that has no A-label parses here
+	// and panics in Label.ASCIIString later.
+	if _, err := domainValidator.ToASCII(strings.Join(labels, ".")); err != nil {
+		return Name{}, err
+	}
+
 	slices.Reverse(labels)
 
 	ret := Name{
@@ -200,6 +210,12 @@ func ParseLabel(s string) (Label, error) {
 		return Label{}, fmt.Errorf("label %q cannot contain a dot", s)
 	}
 
+	// See Parse: ToUnicode does not apply the length limits that
+	// VerifyDNSLength asks for.
+	if _, err := domainValidator.ToASCII(canonical); err != nil {
+		return Label{}, err
+	}
+
 	return Label{canonical}, nil
 }
 
@@ -307,7 +323,9 @@ var domainValidator = idna.New(
 	// SRV labels).
 	idna.StrictDomainName(true),
 	// Validate label and overall domain name length according to RFC
-	// 1035 section 2.3.4.
+	// 1035 section 2.3.4. Note that x/net/idna applies this on the
+	// ToASCII path only, which is why Parse and ParseLabel convert to
+	// ASCII as well.
 	idna.VerifyDNSLength(true),
 	// Use non-transitional IDNA2008 mapping, without IDNA2003
 	// compatibility hacks. This matches the current behavior of all

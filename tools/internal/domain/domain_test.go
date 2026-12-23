@@ -35,6 +35,14 @@ func TestParse(t *testing.T) {
 		// test vectors.
 		wantNoTrailingDot := strings.TrimSuffix(want, ".")
 
+		// TR46 applies the DNS length limits in toASCII only, so the
+		// vectors carry them in the toASCII status columns. domain.Parse
+		// applies them to every name, so a vector that toUnicode
+		// accepts but that has no A-label is an error here.
+		if !wantErr && exceedsDNSLength(wantNoTrailingDot) {
+			wantErr = true
+		}
+
 		got, err := domain.Parse(input)
 		gotErr := err != nil
 		if gotErr != wantErr {
@@ -187,6 +195,103 @@ func forEachIDNATestVector(t *testing.T, fn func(input, want string, wantErr boo
 	}
 
 	return len(tests)
+}
+
+// exceedsDNSLength reports whether name breaks the length limits of
+// RFC 1035 section 2.3.4, which apply to the A-label form of a name:
+// 63 bytes per label, 253 bytes overall.
+//
+// idna.ToASCII is the raw punycode profile, which applies no limits of
+// its own, so it gives the A-labels that the limits apply to.
+func exceedsDNSLength(name string) bool {
+	ascii, err := idna.ToASCII(name)
+	if err != nil {
+		return true
+	}
+	if len(ascii) > 253 {
+		return true
+	}
+	for _, label := range strings.Split(ascii, ".") {
+		if n := len(label); n == 0 || n > 63 {
+			return true
+		}
+	}
+	return false
+}
+
+// TestParseDNSLength checks the length limits of RFC 1035 section
+// 2.3.4. They apply to the A-label form of a name, so a label that is
+// short in Unicode can still be too long once encoded.
+func TestParseDNSLength(t *testing.T) {
+	// "\u00e4" is encoded as the 4 byte ACE prefix, the ASCII
+	// characters, a separating hyphen and 3 bytes for the "\u00e4"
+	// itself, so 55 ASCII characters plus "\u00e4" is a 63 byte
+	// A-label and 56 plus "\u00e4" is 64 bytes.
+	const (
+		label63  = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+		label64  = label63 + "a"
+		uLabel63 = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\u00e4"
+		uLabel64 = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\u00e4"
+	)
+	// Three maximum length labels and a fourth that brings the name to
+	// exactly 253 bytes, then one byte more.
+	longPrefix := strings.Repeat(label63+".", 3)
+
+	names := []struct {
+		name    string
+		wantErr bool
+	}{
+		{label63 + ".example", false},
+		{label64 + ".example", true},
+		{uLabel63 + ".example", false},
+		{uLabel64 + ".example", true},
+		{longPrefix + strings.Repeat("b", 61), false},
+		{longPrefix + strings.Repeat("b", 62), true},
+	}
+	for _, tc := range names {
+		got, err := domain.Parse(tc.name)
+		if gotErr := err != nil; gotErr != tc.wantErr {
+			t.Errorf("domain.Parse(%q) gotErr=%v, want %v", tc.name, gotErr, tc.wantErr)
+			if err != nil {
+				t.Logf("parse error was: %v", err)
+			}
+			continue
+		}
+		if err != nil {
+			continue
+		}
+		// A parsed name must have an A-label form. ASCIIString panics
+		// if it does not.
+		if ascii := got.ASCIIString(); len(ascii) > 253 {
+			t.Errorf("domain.Parse(%q).ASCIIString() is %d bytes, want at most 253", tc.name, len(ascii))
+		}
+	}
+
+	labels := []struct {
+		label   string
+		wantErr bool
+	}{
+		{label63, false},
+		{label64, true},
+		{uLabel63, false},
+		{uLabel64, true},
+	}
+	for _, tc := range labels {
+		got, err := domain.ParseLabel(tc.label)
+		if gotErr := err != nil; gotErr != tc.wantErr {
+			t.Errorf("domain.ParseLabel(%q) gotErr=%v, want %v", tc.label, gotErr, tc.wantErr)
+			if err != nil {
+				t.Logf("parse error was: %v", err)
+			}
+			continue
+		}
+		if err != nil {
+			continue
+		}
+		if ascii := got.ASCIIString(); len(ascii) > 63 {
+			t.Errorf("domain.ParseLabel(%q).ASCIIString() is %d bytes, want at most 63", tc.label, len(ascii))
+		}
+	}
 }
 
 // unquoteVector returns its input, with \uXXXX Unicode escape
