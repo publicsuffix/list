@@ -13,7 +13,8 @@ name: PSL validation
 #   - interpolate PR title/body into a run: block via ${{ ... }} (shell injection).
 # Either turns this into remote code execution with our token and secrets.
 on:
-- pull_request_target
+  pull_request_target:
+  workflow_call:
 
 permissions:
   contents: read

@@ -29,9 +29,11 @@ FILL IN markers themselves are required.
 It reads the PR body from the PR_BODY environment variable, prints a single
 pass/fail line (no itemised report), appends it to $GITHUB_STEP_SUMMARY, records
 result=pass|fail in $GITHUB_OUTPUT, and exits non-zero when the body is invalid
-so the workflow's job fails.
+so the workflow's job fails. An edit that ticks the DNS verification box also
+sets dns_checked=true to request another online check.
 """
 
+import json
 import os
 import re
 import sys
@@ -99,8 +101,8 @@ def required_checkboxes(template):
     return labels
 
 
-def checkbox_ticked(body, label):
-    """True if a ticked checkbox line in body carries label.
+def checkbox_state(body, label):
+    """Return True for ticked, False for unticked, or None if absent.
 
     The label is matched as a substring, like the fixed text above, so a
     submitter may annotate an affirmation and still have it count. An
@@ -108,13 +110,28 @@ def checkbox_ticked(body, label):
     unticked or absent entirely, is not made.
     """
     target = normalize(label)
+    state = None
     for line in strip_comments(body).splitlines():
         match = CHECKBOX_RE.match(line)
         if not match or target not in normalize(match.group(2)):
             continue
         if match.group(1) in ("x", "X"):
             return True
-    return False
+        state = False
+    return state
+
+
+def dns_just_checked(event):
+    """Compare the two bodies from the same edit, even if a later edit arrived."""
+    if event.get("action") != "edited":
+        return False
+    label = "DNS verification via dig"
+    before = event["changes"].get("body", {}).get("from") or ""
+    after = event["pull_request"]["body"] or ""
+    return (
+        checkbox_state(before, label) is False
+        and checkbox_state(after, label) is True
+    )
 
 
 def check(body, template):
@@ -143,7 +160,7 @@ def check(body, template):
         problems.append(f"A “{SENTINEL}” instruction must be removed.")
 
     for label in required_checkboxes(template):
-        if not checkbox_ticked(body, label):
+        if not checkbox_state(body, label):
             problems.append(
                 f"Checklist item is missing or not checked: “{shorten(label)}”"
             )
@@ -184,8 +201,15 @@ def main(argv=None):
 
     output_path = os.environ.get("GITHUB_OUTPUT")
     if output_path:
+        event_path = os.environ.get("GITHUB_EVENT_PATH")
+        recheck_dns = False
+        if event_path:
+            with open(event_path, encoding="utf-8") as event:
+                recheck_dns = dns_just_checked(json.load(event))
         with open(output_path, "a", encoding="utf-8") as handle:
             handle.write("result=" + ("fail" if problems else "pass") + "\n")
+            if recheck_dns:
+                handle.write("dns_checked=true\n")
 
     return 1 if problems else 0
 

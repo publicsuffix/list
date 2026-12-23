@@ -8,7 +8,7 @@ import os
 import re
 import unittest
 
-from check_pr_template import CHECKBOX_RE, SLOT_RE, check
+from check_pr_template import CHECKBOX_RE, SLOT_RE, check, dns_just_checked
 
 TEMPLATE_PATH = os.path.join(
     os.path.dirname(__file__), "..", "pull_request_template.md"
@@ -81,6 +81,37 @@ class TestCheckboxes(unittest.TestCase):
             for line in TICKED.splitlines()
         )
         self.assertEqual([], check(body, TEMPLATE))
+
+
+class TestDNSVerification(unittest.TestCase):
+    def test_only_checking_the_dns_box_requests_validation(self):
+        box = "* [x] DNS verification via dig"
+        pending = TICKED.replace(box, box.replace("[x]", "[ ]"))
+        for before, after, expected in [
+            (pending, TICKED, True),
+            (pending, TICKED.replace("[x]", "[X]"), True),
+            (TICKED, TICKED + "\nMore details", False),
+            (TICKED, pending, False),
+            (UNTICKED, pending, False),
+            (pending, pending + f"\n<!-- {box} -->", False),
+            (None, TICKED, False),
+            (TICKED, None, False),
+        ]:
+            event = {
+                "action": "edited",
+                "changes": {"body": {"from": before}},
+                "pull_request": {"body": after},
+            }
+            self.assertEqual(expected, dns_just_checked(event))
+
+    def test_no_body_edit(self):
+        self.assertFalse(dns_just_checked({"action": "opened"}))
+        title_edit = {
+            "action": "edited",
+            "changes": {"title": {"from": "Old title"}},
+            "pull_request": {"body": TICKED},
+        }
+        self.assertFalse(dns_just_checked(title_edit))
 
 
 if __name__ == "__main__":

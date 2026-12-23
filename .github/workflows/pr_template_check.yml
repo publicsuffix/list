@@ -28,6 +28,8 @@ permissions:
 jobs:
   check-template:
     runs-on: ubuntu-latest
+    outputs:
+      dns_checked: ${{ steps.check.outputs.dns_checked }}
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -69,3 +71,10 @@ jobs:
           else
             gh pr edit "$PR" --repo "$REPO" --remove-label "$LABEL" 2>/dev/null || true
           fi
+
+  # The PR number needed for the TXT record only exists after opening the PR.
+  # Other missing template fields should not prevent checking the live record.
+  recheck-dns:
+    needs: check-template
+    if: ${{ !cancelled() && needs.check-template.outputs.dns_checked == 'true' }}
+    uses: ./.github/workflows/psl-validation.yml
