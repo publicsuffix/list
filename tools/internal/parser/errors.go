@@ -2,6 +2,9 @@ package parser
 
 import (
 	"fmt"
+	"time"
+
+	"github.com/publicsuffix/list/tools/internal/domain"
 )
 
 // ErrInvalidEncoding reports that the input is encoded with
@@ -287,4 +290,15 @@ func (e ErrTXTRecordMultiplePRs) Error() string {
 		panic(fmt.Sprintf("unexpected block type %T in ErrTXTRecordMultiplePRs", e.Block))
 	}
 	return fmt.Sprintf("%s: suffix %s has TXT records pointing to PRs %v, but must point to exactly one PR", e.SrcRange().LocationString(), name, e.PRs)
+}
+
+// ErrDomainExpiresSoon reports that a registrable domain expires less
+// than two years from now.
+type ErrDomainExpiresSoon struct {
+	Domain domain.Name
+	Expiry time.Time
+}
+
+func (e ErrDomainExpiresSoon) Error() string {
+	return fmt.Sprintf("domain %s expires on %s, but must have at least two years of registration remaining", e.Domain, e.Expiry.Format(time.DateOnly))
 }

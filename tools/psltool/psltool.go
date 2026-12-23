@@ -254,7 +254,9 @@ func runCheckPR(env *command.Env, prStr string) error {
 		ctx, cancel := context.WithTimeout(env.Context(), 300*time.Second)
 		defer cancel()
 		onlineErrs := parser.ValidateOnline(ctx, after, &client, prHistory, pr)
-		if err := exportCheckResultsToGHA(onlineErrs); err != nil {
+		expiryErrs, expiryConfirmed := parser.ValidateDomainExpiry(ctx, after)
+		onlineErrs = append(onlineErrs, expiryErrs...)
+		if err := exportCheckResultsToGHA(onlineErrs, expiryConfirmed); err != nil {
 			return err
 		}
 		errs = append(errs, onlineErrs...)
@@ -300,31 +302,38 @@ func runCheckPR(env *command.Env, prStr string) error {
 	}
 }
 
-// exportCheckResultsToGHA makes the security.txt and DNS
-// validation results available to later steps of a GitHub Actions
-// workflow, as the security_txt and dns_validation outputs of the
-// current step. Each is "fail" if errs contains a failure of that
-// check, and "pass" otherwise. It does nothing when not running in
-// GitHub Actions.
-func exportCheckResultsToGHA(errs []error) error {
+// exportCheckResultsToGHA makes the security.txt, DNS validation and
+// domain expiration results available to later steps of a GitHub
+// Actions workflow, as the security_txt, dns_validation and
+// domain_expiry outputs of the current step. Each is "fail" if errs
+// contains a failure of that check, and "pass" otherwise, except that
+// domain_expiry is "unknown" if there is no failure but
+// expiryConfirmed is false. It does nothing when not running in GitHub
+// Actions.
+func exportCheckResultsToGHA(errs []error, expiryConfirmed bool) error {
 	path := os.Getenv("GITHUB_OUTPUT")
 	if path == "" {
 		return nil
 	}
 
-	securityTxt, dnsValidation := "pass", "pass"
+	securityTxt, dnsValidation, domainExpiry := "pass", "pass", "pass"
+	if !expiryConfirmed {
+		domainExpiry = "unknown"
+	}
 	for _, err := range errs {
 		switch err.(type) {
 		case parser.ErrMissingSecurityTxt, parser.ErrInvalidSecurityTxt:
 			securityTxt = "fail"
 		case parser.ErrMissingTXTRecord, parser.ErrTXTRecordMismatch, parser.ErrTXTRecordMultiplePRs, parser.ErrTXTCheckFailure:
 			dnsValidation = "fail"
+		case parser.ErrDomainExpiresSoon:
+			domainExpiry = "fail"
 		}
 	}
 
 	f, err := os.OpenFile(path, os.O_APPEND|os.O_WRONLY|os.O_CREATE, 0o644)
 	if err == nil {
-		_, err = fmt.Fprintf(f, "security_txt=%s\ndns_validation=%s\n", securityTxt, dnsValidation)
+		_, err = fmt.Fprintf(f, "security_txt=%s\ndns_validation=%s\ndomain_expiry=%s\n", securityTxt, dnsValidation, domainExpiry)
 		err = errors.Join(err, f.Close())
 	}
 	if err != nil {
