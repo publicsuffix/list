@@ -13071,7 +13071,6 @@ darklang.io
 aws.databricksapps.com
 *.azure.databricksapps.com
 gcp.databricksapps.com
-neon.tech
 aws-gov.databricksapps.us
 
 // DataDetect, LLC. : https://datadetect.com
@@ -15406,6 +15405,10 @@ co.site
 // Neolo : https://www.neolo.com
 // Submitted by Neolo <dominios@neolo.com>
 neolo.app
+
+// Neon : https://neon.com/
+// Submitted by Databricks Enterprise Security <entsec@databricks.com>
+neon.tech
 
 // Net at Work Gmbh : https://www.netatwork.de
 // Submitted by Jan Jaeschke <jan.jaeschke@netatwork.de>
