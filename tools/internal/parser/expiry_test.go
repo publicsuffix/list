@@ -86,22 +86,22 @@ func TestValidateDomainExpiry(t *testing.T) {
 	const soon = "domain foo.com expires on 2028-12-22, but must have at least two years of registration remaining"
 
 	tests := []struct {
-		name          string
-		expiry        map[string]string
-		want          []string
-		wantConfirmed bool
+		name            string
+		expiry          map[string]string
+		want            []string
+		wantUncheckable bool
 	}{
-		{"exactly_two_years", map[string]string{"bar.co.uk": "2028-12-23", "foo.com": "2030-01-01", "other.com": "2030-01-01", "one.com": "2030-01-01", "two.com": "2030-01-01"}, nil, true},
+		{"exactly_two_years", map[string]string{"bar.co.uk": "2028-12-23", "foo.com": "2030-01-01", "other.com": "2030-01-01", "one.com": "2030-01-01", "two.com": "2030-01-01"}, nil, false},
 		{"too_soon", map[string]string{"bar.co.uk": "2028-12-23", "foo.com": "2028-12-22", "other.com": "2030-01-01", "one.com": "2030-01-01", "two.com": "2030-01-01"}, []string{soon}, false},
-		{"unknown", map[string]string{"bar.co.uk": "2028-12-23", "other.com": "2030-01-01", "one.com": "2030-01-01", "two.com": "2030-01-01"}, nil, false},
-		{"too_soon_and_unknown", map[string]string{"foo.com": "2028-12-22"}, []string{soon}, false},
+		{"unknown", map[string]string{"bar.co.uk": "2028-12-23", "other.com": "2030-01-01", "one.com": "2030-01-01", "two.com": "2030-01-01"}, nil, true},
+		{"too_soon_and_unknown", map[string]string{"foo.com": "2028-12-22"}, []string{soon}, true},
 	}
 
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
 			// Without a base version, everything counts as changed.
 			psl, _ := Parse([]byte(expiryTestPSL))
-			errs, confirmed := validateDomainExpiry(psl, now, func(dom domain.Name) (time.Time, error) {
+			errs, uncheckable := validateDomainExpiry(psl, now, func(dom domain.Name) (time.Time, error) {
 				if exemptFromExpiry(dom) {
 					t.Errorf("fetched expiration date of exempt domain %s", dom)
 				}
@@ -116,8 +116,8 @@ func TestValidateDomainExpiry(t *testing.T) {
 				got = append(got, err.Error())
 			}
 			checkDiff(t, "validateDomainExpiry errors", got, tc.want)
-			if confirmed != tc.wantConfirmed {
-				t.Errorf("confirmed = %v, want %v", confirmed, tc.wantConfirmed)
+			if uncheckable != tc.wantUncheckable {
+				t.Errorf("uncheckable = %v, want %v", uncheckable, tc.wantUncheckable)
 			}
 		})
 	}
