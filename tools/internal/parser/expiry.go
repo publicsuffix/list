@@ -36,40 +36,37 @@ var errNoExpiry = errors.New("no expiration date published")
 // years from now. Any change, including to comments, causes all domains
 // of the organization to be checked.
 //
-// The check is opportunistic: a domain whose expiration date cannot be
-// determined, for whatever reason, is not an error, but makes
-// uncheckable true.
-func ValidateDomainExpiry(ctx context.Context, l *List) (errs []error, uncheckable bool) {
+// A domain whose expiration date cannot be determined, for whatever
+// reason, is reported as ErrDomainExpiryUncheckable.
+func ValidateDomainExpiry(ctx context.Context, l *List) []error {
 	// Lookups are sequential, to stay below the rate limits of
 	// registries. Give up on what's left when this takes too long.
 	ctx, cancel := context.WithTimeout(ctx, 30*time.Second)
 	defer cancel()
 
 	client := &rdap.Client{}
-	return validateDomainExpiry(l, time.Now(), func(dom domain.Name) (time.Time, error) {
-		return fetchDomainExpiry(ctx, client, dom)
-	})
-}
-
-func validateDomainExpiry(l *List, now time.Time, fetch func(domain.Name) (time.Time, error)) (errs []error, uncheckable bool) {
-	// Some registries only publish dates, or times in their own timezone,
-	// so compare whole days.
-	minExpiry := now.UTC().Truncate(24*time.Hour).AddDate(2, 0, 0)
-
+	now := time.Now()
+	var errs []error
 	for _, dom := range changedRegistrableDomains(l) {
 		if exemptFromExpiry(dom) {
 			continue
 		}
 		log.Printf("Checking expiration date of %s", dom)
-		expiry, err := fetch(dom)
+		expiry, err := fetchDomainExpiry(ctx, client, dom)
 		if err != nil {
-			log.Printf("Skipping expiration date of %s: %v", dom, err)
-			uncheckable = true
-		} else if expiry.Before(minExpiry) {
+			errs = append(errs, ErrDomainExpiryUncheckable{dom, err})
+		} else if expiresSoon(expiry, now) {
 			errs = append(errs, ErrDomainExpiresSoon{dom, expiry})
 		}
 	}
-	return errs, uncheckable
+	return errs
+}
+
+// expiresSoon reports whether expiry is less than two years from now.
+// Some registries only publish dates, or times in their own timezone,
+// so it compares whole days.
+func expiresSoon(expiry, now time.Time) bool {
+	return expiry.Before(now.UTC().Truncate(24*time.Hour).AddDate(2, 0, 0))
 }
 
 // changedRegistrableDomains returns the deduplicated registrable
