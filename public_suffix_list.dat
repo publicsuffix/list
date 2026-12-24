@@ -15137,6 +15137,7 @@ co.pl
 // Submitted by Public Suffix List Admin <msftpsladmin@microsoft.com>
 // Managed by Corporate Domains
 // Microsoft Azure : https://home.azure
+*.aksapp.io
 *.azurecontainer.io
 azure-api.net
 azure-mobile.net
