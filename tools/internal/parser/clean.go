@@ -105,8 +105,9 @@ func sortSection(s *Section) []error {
 	// treating Amazon specially? Machine edits can just update the
 	// Amazon entries and re-Clean as needed.
 	type group struct {
-		Key    string // name of block maintainer, or "" for barrier comments
-		Blocks []Block
+		Key     string // name of block maintainer
+		Barrier bool   // group is a barrier comment, not suffix blocks
+		Blocks  []Block
 	}
 	var groups []group
 
@@ -139,8 +140,8 @@ func sortSection(s *Section) []error {
 			default:
 				// Barrier comment
 				groups = append(groups, group{
-					Key:    "",
-					Blocks: []Block{block},
+					Barrier: true,
+					Blocks:  []Block{block},
 				})
 			}
 		case *Suffixes:
@@ -148,7 +149,10 @@ func sortSection(s *Section) []error {
 				last := len(groups) - 1
 				groups[last].Blocks = append(groups[last].Blocks, v)
 			} else {
-				groups = append(groups, group{v.Info.Name, []Block{block}})
+				groups = append(groups, group{
+					Key:    v.Info.Name,
+					Blocks: []Block{block},
+				})
 			}
 		default:
 			panic("unknown ast node")
@@ -190,7 +194,7 @@ func sortSection(s *Section) []error {
 	}
 
 	for i, group := range groups {
-		if group.Key != "" {
+		if !group.Barrier {
 			// Not a boundary, keep going.
 			continue
 		}

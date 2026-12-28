@@ -477,6 +477,39 @@ func TestClean(t *testing.T) {
 		},
 
 		{
+			name: "sort_private_section_block_without_entity_name",
+			in: list(
+				// extractMaintainerInfo leaves Info.Name empty for a
+				// block with no header comment, and for one whose
+				// first comment line is only a URL or only an email
+				// address.
+				section(1, 1, "PRIVATE DOMAINS",
+					suffixes(1, 1, info("Zork", nil, nil, nil, true),
+						comment(1, "Zork"),
+						suffix(2, "zork.com"),
+					),
+					suffixes(2, 2, noInfo,
+						suffix(1, "nameless.com"),
+					),
+				),
+			),
+			want: list(
+				// An absent entity name sorts before every other
+				// name. ValidateOffline reports the missing name and
+				// contact separately.
+				section(1, 1, "PRIVATE DOMAINS",
+					suffixes(2, 2, noInfo,
+						suffix(1, "nameless.com"),
+					),
+					suffixes(1, 1, info("Zork", nil, nil, nil, true),
+						comment(1, "Zork"),
+						suffix(2, "zork.com"),
+					),
+				),
+			),
+		},
+
+		{
 			name: "rewrite_metadata_full_replace",
 			in: list(
 				suffixes(1, 1,
