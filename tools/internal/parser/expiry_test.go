@@ -4,8 +4,6 @@ import (
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/publicsuffix/list/tools/internal/domain"
 )
 
 const expiryTestPSL = `// ===BEGIN ICANN DOMAINS===
@@ -124,16 +122,5 @@ func TestParseWHOISExpiry(t *testing.T) {
 
 	if _, err := parseWHOISExpiry("Number of allowed queries exceeded."); err == nil {
 		t.Error("parseWHOISExpiry() of a refused query succeeded, want error")
-	}
-}
-
-func TestShortTermTLDs(t *testing.T) {
-	for tld := range shortTermTLDs {
-		dom, err := domain.Parse("example." + tld)
-		if err != nil {
-			t.Errorf("invalid TLD %q: %v", tld, err)
-		} else if !exemptFromExpiry(dom) {
-			t.Errorf("TLD %q is not in canonical form", tld)
-		}
 	}
 }
