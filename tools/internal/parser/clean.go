@@ -8,6 +8,13 @@ import (
 	"github.com/publicsuffix/list/tools/internal/domain"
 )
 
+// The Amazon group is a series of suffix blocks delimited by comments
+// that contain these strings.
+const (
+	amazonGroupStart = "Amazon : https://www.amazon.com"
+	amazonGroupEnd   = "concludes Amazon"
+)
+
 // Clean cleans the list, editing its contents as necessary to conform
 // to PSL style rules such as ordering of suffixes.
 //
@@ -109,11 +116,6 @@ func sortSection(s *Section) []error {
 		Blocks []Block
 	}
 	var groups []group
-
-	const (
-		amazonGroupStart = "Amazon : https://www.amazon.com"
-		amazonGroupEnd   = "concludes Amazon"
-	)
 
 	inAmazonGroup := false
 	for _, block := range s.Blocks {

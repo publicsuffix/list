@@ -54,6 +54,17 @@ func exemptFromTXT(b Block) bool {
 	}
 }
 
+// exemptFromExpiry reports whether dom's registry rules prevent it
+// from meeting the two-year registration requirement.
+func exemptFromExpiry(dom domain.Name) bool {
+	switch tld(dom) {
+	case "ar", "aw", "be", "cw", "dk", "it", "jp", "kg", "lu", "mc", "no",
+		"pf", "ru", "su", "tn", "рф":
+		return true
+	}
+	return false
+}
+
 // adjustTXTPR returns a PR number to use instead of prNum for
 // checking, or prNum unchanged if no adjustment is needed.
 func adjustTXTPR(prNum int) int {
