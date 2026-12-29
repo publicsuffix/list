@@ -11270,6 +11270,10 @@ ltd.ua
 // 611 blockchain domain name system : https://sixone.one/
 611.to
 
+// 6OVER3 INSTITUTE : https://6over3.com
+// Submitted by Andrew Sampson <abuse@6over3.com>
+obj.ag
+
 // A2 Hosting
 // Submitted by Tyler Hall <sysadmin@a2hosting.com>
 a2hosted.com
@@ -16919,10 +16923,6 @@ unison-services.cloud
 // Submitted by Stefan Schwarz <sysadm@united-gameserver.de>
 virtual-user.de
 virtualuser.de
-
-// United States Writing Corporation : https://uswriting.co
-// Submitted by Andrew Sampson <security@obj.ag>
-obj.ag
 
 // UNIVERSAL DOMAIN REGISTRY : https://www.udr.org.yt/
 // see also: whois -h whois.udr.org.yt help
