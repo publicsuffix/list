@@ -13945,6 +13945,19 @@ fly.dev
 // Submitted by Sergio Serrano <psl@flypod.dev>
 flypod.page
 
+// Forward Intelligence : https://fwdi.ai
+// Submitted by Forward Intelligence Security <security@fwdi.ai>
+run.fwdi.cloud
+br-sp.run.fwdi.cloud
+eu-central.run.fwdi.cloud
+eu-north.run.fwdi.cloud
+eu-west.run.fwdi.cloud
+jp-tyo.run.fwdi.cloud
+us-central.run.fwdi.cloud
+us-east.run.fwdi.cloud
+us-ohio.run.fwdi.cloud
+us-west.run.fwdi.cloud
+
 // Foundable : https://foundable.com
 // Submitted by Stefan Stoll <security@foundable.com>
 foundable.app
