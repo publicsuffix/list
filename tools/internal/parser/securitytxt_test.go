@@ -46,6 +46,15 @@ iQIzBAEBCAAdFiEE
 			want: "no Contact field",
 		},
 		{
+			name: "empty_contact",
+			in:   "Contact:\nExpires: 2027-01-01T00:00:00Z\n",
+			want: "no Contact field",
+		},
+		{
+			name: "empty_contact_alongside_a_real_one",
+			in:   "Contact:\nContact: mailto:security@example.com\nExpires: 2027-01-01T00:00:00Z\n",
+		},
+		{
 			name: "missing_expires",
 			in:   "Contact: mailto:security@example.com\n",
 			want: "no Expires field",
