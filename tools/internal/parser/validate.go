@@ -513,7 +513,11 @@ func (c *txtRecordChecker) checkPR(prNum int, info *prExpected) []error {
 			continue
 		}
 
-		delete(info.wildcards, wild.Domain.String())
+		name := wild.Domain.String()
+		if want, ok := info.wildcards[name]; ok && !provesExceptions(wild, want) {
+			continue
+		}
+		delete(info.wildcards, name)
 	}
 
 	// Anything left over now is a validation error.
@@ -524,6 +528,24 @@ func (c *txtRecordChecker) checkPR(prNum int, info *prExpected) []error {
 		ret = append(ret, ErrTXTRecordMismatch{wild, prNum})
 	}
 	return ret
+}
+
+// provesExceptions reports whether prWild, a wildcard changed by the
+// PR that a _psl record names, carries every exception that want, the
+// same wildcard in the PSL being checked, lists.
+//
+// A wildcard's exceptions are rules in their own right: "!foo.bar.com"
+// stops foo.bar.com from being a public suffix, so cookies can be set
+// across its subdomains. Matching wildcards on their base alone lets
+// an exception added later ride on the record of the PR that
+// introduced the wildcard, which proves nothing about the exception.
+func provesExceptions(prWild, want *Wildcard) bool {
+	for _, exc := range want.Exceptions {
+		if !slices.Contains(prWild.Exceptions, exc) {
+			return false
+		}
+	}
+	return true
 }
 
 // prInfo is a helper to get-or-create c.prExpected[pr].
