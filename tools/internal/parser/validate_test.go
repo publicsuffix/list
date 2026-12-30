@@ -434,3 +434,29 @@ func TestValidateOffline(t *testing.T) {
 	got := ValidateOffline(in)
 	checkDiff(t, "ValidateOffline", got, want)
 }
+
+// TestProvesExceptions checks that a _psl record only verifies a
+// wildcard when the PR it names already carries the exceptions the
+// wildcard now has. An exception is a rule of its own, so it needs the
+// same proof of control as the wildcard it hangs off.
+func TestProvesExceptions(t *testing.T) {
+	tests := []struct {
+		name   string
+		prWild *Wildcard
+		want   *Wildcard
+		ok     bool
+	}{
+		{"no exceptions", wildcard(1, 2, "example.com"), wildcard(1, 2, "example.com"), true},
+		{"same exception", wildcard(1, 3, "example.com", "www"), wildcard(1, 3, "example.com", "www"), true},
+		{"exception added after the PR", wildcard(1, 2, "example.com"), wildcard(1, 3, "example.com", "www"), false},
+		{"one exception of two missing", wildcard(1, 3, "example.com", "www"), wildcard(1, 4, "example.com", "www", "mail"), false},
+		{"different exception", wildcard(1, 3, "example.com", "mail"), wildcard(1, 3, "example.com", "www"), false},
+		{"exception removed since the PR", wildcard(1, 4, "example.com", "www", "mail"), wildcard(1, 3, "example.com", "www"), true},
+	}
+
+	for _, tc := range tests {
+		if got := provesExceptions(tc.prWild, tc.want); got != tc.ok {
+			t.Errorf("%s: provesExceptions = %v, want %v", tc.name, got, tc.ok)
+		}
+	}
+}
