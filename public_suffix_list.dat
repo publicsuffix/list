@@ -12596,6 +12596,10 @@ theshop.jp
 shopselect.net
 base.shop
 
+// Base44 : https://base44.com
+// Submitted by Natan Silnitsky <compliance@base44.com>
+base44.io
+
 // BeagleBoard.org Foundation : https://beagleboard.org
 // Submitted by Jason Kridner <jkridner@beagleboard.org>
 beagleboard.io
@@ -17127,7 +17131,6 @@ base44.app
 base44-sandbox.com
 wixsite.com
 wixstudio.com
-base44.io
 editorx.io
 wixstudio.io
 wix.run
